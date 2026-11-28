@@ -28,13 +28,26 @@ import { AdminLayout } from './layouts/AdminLayout';
 import { PrivateRoute } from './components/PrivateRoute';
 import { DeviceCheck } from './components/DeviceCheck';
 import { SettingsOverlay } from './components/SettingsOverlay';
+import { Snowfall } from 'falling-snow/react';
 
 function App() {
     return (
-      <AlertProvider>
-        <AuthProvider>
-          <DeviceProvider>
-            <Routes>
+      <>
+        <Snowfall
+          fullScreen
+          count={100}
+          flake="mixed"
+          speed={0.8}
+          wind={0.2}
+          depth={0.8}
+          zIndex={9999}
+          autoStart={true}
+          respectReducedMotion={false}
+        />
+        <AlertProvider>
+          <AuthProvider>
+            <DeviceProvider>
+              <Routes>
               {/* Rutas de Dispositivo (Públicas, pero con DeviceCheck) */}
               <Route path="/" element={<DeviceCheck><CheckIn /></DeviceCheck>} />
               <Route path="/portal" element={<DeviceCheck><PortalEmpleado /></DeviceCheck>} />
@@ -67,10 +80,11 @@ function App() {
                   <a href="/" className="mt-4 text-cyan-400 underline">Volver al inicio</a>
                 </div>
               } />
-            </Routes>
-          </DeviceProvider>
-        </AuthProvider>
-      </AlertProvider>
+              </Routes>
+            </DeviceProvider>
+          </AuthProvider>
+        </AlertProvider>
+      </>
     );
 }
 
