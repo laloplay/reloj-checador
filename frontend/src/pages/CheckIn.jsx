@@ -7,6 +7,7 @@ import {
   RefreshCw,
   X,
   AlertCircle,
+  AlertTriangle,
   User,
   HelpCircle,
   CheckCircle2,
@@ -22,13 +23,17 @@ import { Logo } from '../components/Logo';
 import { useDevice } from '../context/DeviceContext';
 
 const StatusDisplay = ({ icon, title, message, children }) => (
-  <div className="flex h-screen w-full items-center justify-center bg-slate-950 text-white">
-    <div className="max-w-sm text-center p-8">
-      <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-white/5">
+  <div className="apple-aqua-bg relative flex h-screen w-full items-center justify-center overflow-hidden px-4 text-[#F3FAFA]">
+    <div className="pointer-events-none absolute inset-0 overflow-hidden">
+      <div className="absolute -left-24 -top-24 h-96 w-96 rounded-full bg-[#85CED1]/50 blur-3xl" />
+      <div className="absolute -bottom-24 -right-20 h-112 w-md rounded-full bg-[#0E3A42]/60 blur-3xl" />
+    </div>
+    <div className="apple-glass-panel relative z-10 w-full max-w-sm rounded-4xl p-8 text-center">
+      <div className="apple-glass-pill mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full">
         {icon}
       </div>
-      <h1 className="text-2xl font-semibold text-white">{title}</h1>
-      <p className="mt-2 text-slate-400">{message}</p>
+      <h1 className="text-2xl font-semibold text-[#F3FAFA] drop-shadow-[0_1px_10px_rgba(14,58,66,0.28)]">{title}</h1>
+      <p className="mt-2 text-sm text-[#F3FAFA]/85">{message}</p>
       {children && <div className="mt-6">{children}</div>}
     </div>
   </div>
@@ -39,46 +44,46 @@ const ConfirmacionRegistroFacialModal = ({ isOpen, onClose, empleado, onConfirm,
   if (!isOpen || !empleado) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
-      <div className="bg-[#111217] border border-blue-400/10 rounded-2xl w-full max-w-md overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E3A42]/45 p-4 backdrop-blur-md">
+      <div className="apple-glass-sheet w-full max-w-md overflow-hidden rounded-4xl text-[#F3FAFA]">
         {/* Header */}
-        <div className="flex items-center justify-between px-7 pt-6 pb-5 border-b border-blue-400/10">
+        <div className="flex items-center justify-between border-b border-white/15 px-7 pb-5 pt-6">
           <div>
-            <h2 className="text-lg font-light text-gray-100 tracking-wide m-0">
+            <h2 className="m-0 text-lg font-medium tracking-wide text-[#F3FAFA]">
               {empleado.nombre_completo}
             </h2>
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded-lg bg-white/5 border border-white/10 text-gray-400 hover:text-gray-200 hover:bg-white/10 transition"
+            className="apple-glass-pill flex h-8 w-8 items-center justify-center rounded-full text-[#F3FAFA] transition"
           >
             <X size={16} />
           </button>
         </div>
 
         {/* Body */}
-        <div className="px-7 py-5 flex flex-col gap-4">
+        <div className="flex flex-col gap-4 px-7 py-5">
           {cargandoDetalles ? (
-            <div className="flex items-center justify-center py-10 text-slate-400">
-              <LoaderCircle className="animate-spin" size={32} />
-              <p className="text-sm ml-3">Cargando detalles...</p>
+            <div className="flex items-center justify-center py-10 text-[#F3FAFA]/85">
+              <LoaderCircle className="animate-spin text-[#85CED1]" size={32} />
+              <p className="ml-3 text-sm">Cargando detalles...</p>
             </div>
           ) : (
-            <div className="rounded-2xl border border-blue-400/30 bg-blue-500/10 p-4">
-              <p className="text-center text-xs text-slate-300">Confirmar datos para registrar rostro:</p>
-              <p className="mt-1 text-center text-lg font-semibold text-white">{empleado.nombre_completo}</p>
-              <div className="mt-4 space-y-2 border-t border-blue-400/10 pt-3 text-sm">
+            <div className="rounded-2xl border border-white/20 bg-white/10 p-4 backdrop-blur-md">
+              <p className="text-center text-xs text-[#85CED1]">Confirmar datos para registrar rostro:</p>
+              <p className="mt-1 text-center text-lg font-semibold text-[#F3FAFA]">{empleado.nombre_completo}</p>
+              <div className="mt-4 space-y-2 border-t border-white/15 pt-3 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Puesto:</span>
-                  <span className="font-medium text-white">{empleado.puesto_nombre || 'No asignado'}</span>
+                  <span className="text-[#F3FAFA]/70">Puesto:</span>
+                  <span className="font-medium text-[#F3FAFA]">{empleado.puesto_nombre || 'No asignado'}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Turno:</span>
-                  <span className="font-medium text-white">{empleado.turno_nombre || 'No asignado'}</span>
+                  <span className="text-[#F3FAFA]/70">Turno:</span>
+                  <span className="font-medium text-[#F3FAFA]">{empleado.turno_nombre || 'No asignado'}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Ingreso:</span>
-                  <span className="font-medium text-white">
+                  <span className="text-[#F3FAFA]/70">Ingreso:</span>
+                  <span className="font-medium text-[#F3FAFA]">
                     {empleado.fecha_ingreso
                       ? new Date(empleado.fecha_ingreso).toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' })
                       : 'No asignada'}
@@ -90,11 +95,11 @@ const ConfirmacionRegistroFacialModal = ({ isOpen, onClose, empleado, onConfirm,
         </div>
 
         {/* Footer */}
-        <div className="px-7 pb-6 pt-4 border-t border-blue-400/10 flex gap-3">
+        <div className="flex gap-3 border-t border-white/15 px-7 pb-6 pt-4">
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 py-2.5 bg-transparent border border-white/10 rounded-lg text-gray-400 text-sm hover:bg-white/5 transition"
+            className="apple-glass-pill flex-1 rounded-full py-2.5 text-sm font-medium text-[#F3FAFA] transition"
           >
             Cancelar
           </button>
@@ -102,7 +107,7 @@ const ConfirmacionRegistroFacialModal = ({ isOpen, onClose, empleado, onConfirm,
             type="button"
             onClick={onConfirm}
             disabled={cargandoDetalles}
-            className="flex-2 py-2.5 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
+            className="apple-glass-primary flex-2 rounded-full py-2.5 text-sm font-semibold text-[#F3FAFA] transition disabled:cursor-not-allowed disabled:opacity-50"
           >
             Aceptar y Abrir Cámara
           </button>
@@ -113,17 +118,17 @@ const ConfirmacionRegistroFacialModal = ({ isOpen, onClose, empleado, onConfirm,
 };
 
 const AppHeader = ({ onOpenPendientes, pendientesCount }) => (
-  <header className="flex shrink-0 items-center justify-between gap-3 rounded-[1.25rem] border border-white/10 bg-white/5 px-3 py-2.5 shadow-lg shadow-black/20 backdrop-blur-2xl sm:rounded-[1.75rem] sm:px-5 sm:py-3">
+  <header className="apple-glass-panel flex shrink-0 items-center justify-between gap-3 rounded-full px-4 py-2.5 sm:px-6 sm:py-3">
     <Logo size="header" />
     <button
       type="button"
       onClick={onOpenPendientes}
-      className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/10 text-slate-200 transition hover:bg-white/20 hover:text-white active:scale-95 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 sm:h-12 sm:w-12"
+      className="apple-glass-pill relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#F3FAFA] transition active:scale-95 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 sm:h-12 sm:w-12"
       aria-label="Abrir pendientes faciales"
     >
       <Bell size={18} />
       {pendientesCount > 0 && (
-        <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white ring-2 ring-slate-950">
+        <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white ring-2 ring-[#17717F]">
           {pendientesCount > 9 ? '9+' : pendientesCount}
         </span>
       )}
@@ -133,36 +138,54 @@ const AppHeader = ({ onOpenPendientes, pendientesCount }) => (
 
 const ResultadoOverlay = ({ resultado }) => {
   if (!resultado) return null;
-  const { exito, mensaje, tieneBono, esRetardo, minutosDiferencia, tipo } = resultado;
+  const { estado, mensaje, detalle, esRetardo, minutosDiferencia, tipo } = resultado;
   const esSalida = tipo === 'salida';
+  const esExito = estado === 'exito';
+  const esAviso = estado === 'aviso';
+
+  const bgClass = esExito
+    ? 'bg-emerald-950/90'
+    : esAviso
+      ? 'bg-amber-950/92'
+      : 'bg-rose-950/90';
+
+  const iconWrapClass = esExito
+    ? 'bg-emerald-500/20'
+    : esAviso
+      ? 'bg-amber-500/20 border border-amber-400/30'
+      : 'bg-rose-500/20';
 
   return (
     <div
       role="status"
       aria-live="polite"
-      className={`absolute inset-0 flex items-center justify-center px-5 ${exito ? 'bg-emerald-950/90' : 'bg-rose-950/90'}`}
+      className={`absolute inset-0 flex items-center justify-center px-5 backdrop-blur-sm ${bgClass}`}
     >
-      <div className="max-w-sm text-center text-white">
+      <div className="max-w-md text-center text-white">
         <div
-          className={`mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full sm:h-20 sm:w-20 ${
-            exito ? 'bg-emerald-500/20' : 'bg-rose-500/20'
-          }`}
+          className={`mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full sm:h-20 sm:w-20 ${iconWrapClass}`}
         >
-          {exito ? (
+          {esExito ? (
             <CheckCircle2 className="text-emerald-400" size={36} />
+          ) : esAviso ? (
+            <Clock3 className="text-amber-400" size={36} />
           ) : (
             <XCircle className="text-rose-400" size={36} />
           )}
         </div>
-        <p className="mb-1 text-lg font-semibold sm:text-xl">{mensaje || (exito ? 'Operación completada' : 'Ocurrió un error')}</p>
-        {exito && esSalida ? (
+        <p className={`mb-1 text-lg font-semibold sm:text-xl ${esAviso ? 'text-amber-100' : 'text-white'}`}>
+          {mensaje || (esExito ? 'Operación completada' : esAviso ? 'Aún no es tu hora de entrada' : 'Ocurrió un error')}
+        </p>
+        {esAviso && detalle ? (
+          <p className="mt-2 text-sm leading-relaxed text-amber-200/95 sm:text-base">{detalle}</p>
+        ) : esExito && esSalida ? (
           <p className="text-sm text-emerald-200">¡Nos vemos mañana!</p>
-        ) : exito && tieneBono ? (
-          <p className="text-sm text-emerald-200">¡Felicidades, registro puntual!</p>
-        ) : exito && esRetardo ? (
+        ) : esExito && esRetardo ? (
           <p className="text-sm text-amber-300">
             Registrado con {typeof minutosDiferencia === 'number' ? `${minutosDiferencia} min ` : ''}de retardo
           </p>
+        ) : esExito && tipo === 'entrada' ? (
+          <p className="text-sm text-emerald-200">Entrada registrada a tiempo</p>
         ) : null}
       </div>
     </div>
@@ -172,35 +195,35 @@ const ResultadoOverlay = ({ resultado }) => {
 const CameraView = ({ videoRef, procesando, resultado, streamActivo, cameraError, onRetryCamera }) => (
   <div className="relative flex-1 min-h-0 px-4 pb-4 sm:px-5 sm:pb-5 lg:px-6 lg:pb-6">
     <div className="relative h-full w-full">
-      <div className="absolute left-4 top-0 z-10 inline-flex -translate-y-1/2 items-center gap-2 rounded-full border border-white/10 bg-slate-950/80 px-3 py-1 text-[10px] uppercase tracking-[0.25em] text-white/80 backdrop-blur-md sm:left-6 sm:text-[11px]">
+      <div className="apple-glass-pill absolute left-4 top-4 z-10 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[10px] font-medium uppercase tracking-[0.2em] text-[#F3FAFA] drop-shadow-[0_1px_6px_rgba(14,58,66,0.35)] sm:left-5 sm:top-5 sm:text-[11px]">
         <span className="relative flex h-2 w-2">
           {streamActivo && (
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75 motion-reduce:animate-none" />
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#85CED1] opacity-85 motion-reduce:animate-none" />
           )}
           <span
             className={`relative inline-flex h-2 w-2 rounded-full ${
-              streamActivo ? 'bg-emerald-400' : cameraError ? 'bg-rose-400' : 'bg-slate-500'
+              streamActivo ? 'bg-[#85CED1]' : cameraError ? 'bg-rose-400' : 'bg-white/60'
             }`}
           />
         </span>
-        <Camera size={14} />
+        <Camera size={13} className="text-[#F3FAFA]" />
         {streamActivo ? 'Cámara activa' : cameraError ? 'Cámara no disponible' : 'Iniciando cámara'}
       </div>
 
-      <div className="relative h-full min-h-50 overflow-hidden rounded-[1.25rem] border border-blue-400/20 bg-slate-950/60 shadow-2xl sm:rounded-3xl">
+      <div className="relative h-full min-h-50 overflow-hidden rounded-3xl border border-white/30 bg-[#0E3A42]/35 shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_16px_42px_rgba(8,34,39,0.28)] sm:rounded-[1.75rem]">
         <video ref={videoRef} autoPlay playsInline muted className="h-full w-full object-cover object-center" />
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_38%,rgba(2,6,23,0.45)_100%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_50%,rgba(14,58,66,0.28)_100%)]" />
 
         {cameraError && (
-          <div className="absolute inset-0 flex items-center justify-center bg-slate-950/92 px-6 text-center backdrop-blur-sm">
+          <div className="absolute inset-0 flex items-center justify-center bg-[#0E3A42]/80 px-6 text-center backdrop-blur-xl">
             <div>
-              <AlertCircle className="mx-auto mb-3 text-rose-400" size={32} />
-              <p className="mb-1 text-sm font-medium text-white sm:text-base">No se pudo acceder a la cámara</p>
-              <p className="mb-4 text-xs text-slate-400 sm:text-sm">Revisa los permisos del navegador e inténtalo de nuevo.</p>
+              <AlertCircle className="mx-auto mb-3 text-rose-300" size={32} />
+              <p className="mb-1 text-sm font-medium text-[#F3FAFA] sm:text-base">No se pudo acceder a la cámara</p>
+              <p className="mb-4 text-xs text-[#F3FAFA]/75 sm:text-sm">Revisa los permisos del navegador e inténtalo de nuevo.</p>
               <button
                 type="button"
                 onClick={onRetryCamera}
-                className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/10 px-4 py-2 text-xs font-medium text-white transition hover:bg-white/20 active:scale-95 touch-manipulation"
+                className="apple-glass-pill inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-[#F3FAFA] transition active:scale-95 touch-manipulation"
               >
                 <RefreshCw size={14} />
                 Reintentar
@@ -210,19 +233,19 @@ const CameraView = ({ videoRef, procesando, resultado, streamActivo, cameraError
         )}
 
         {!cameraError && !streamActivo && (
-          <div className="absolute inset-0 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm">
+          <div className="absolute inset-0 flex items-center justify-center bg-[#0E3A42]/60 backdrop-blur-xl">
             <div className="text-center">
-              <div className="mx-auto mb-3 h-9 w-9 animate-spin rounded-full border-b-2 border-cyan-400" />
-              <p className="text-sm text-slate-300">Iniciando cámara...</p>
+              <div className="mx-auto mb-3 h-9 w-9 animate-spin rounded-full border-2 border-white/25 border-b-[#85CED1]" />
+              <p className="text-sm font-medium text-[#F3FAFA]">Iniciando cámara...</p>
             </div>
           </div>
         )}
 
         {procesando && (
-          <div className="absolute inset-0 flex items-center justify-center bg-slate-950/72 backdrop-blur-sm">
+          <div className="absolute inset-0 flex items-center justify-center bg-[#0E3A42]/65 backdrop-blur-xl">
             <div className="text-center">
-              <div className="mx-auto mb-3 h-11 w-11 animate-spin rounded-full border-b-2 border-cyan-400" />
-              <p className="text-sm tracking-wide text-white sm:text-base">Verificando...</p>
+              <div className="mx-auto mb-3 h-11 w-11 animate-spin rounded-full border-2 border-white/25 border-b-[#85CED1]" />
+              <p className="text-sm font-medium tracking-wide text-[#F3FAFA] sm:text-base">Verificando...</p>
             </div>
           </div>
         )}
@@ -239,25 +262,25 @@ const PendientesSidePanel = ({ isOpen, onClose, pendientes, onSelect, isLoading 
       type="button"
       onClick={onClose}
       tabIndex={isOpen ? 0 : -1}
-      className={`absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-300 motion-reduce:transition-none ${
+      className={`absolute inset-0 bg-[#0E3A42]/40 backdrop-blur-sm transition-opacity duration-300 motion-reduce:transition-none ${
         isOpen ? 'opacity-100' : 'opacity-0'
       }`}
       aria-label="Cerrar panel"
     />
     <div
-      className={`relative ml-auto flex h-full w-full max-w-md flex-col border-l border-white/10 bg-slate-950/95 shadow-2xl transition-transform duration-300 ease-out motion-reduce:transition-none ${
+      className={`apple-glass-sheet relative ml-auto flex h-full w-full max-w-md flex-col text-[#F3FAFA] transition-transform duration-300 ease-out motion-reduce:transition-none ${
         isOpen ? 'translate-x-0' : 'translate-x-full'
       }`}
     >
-      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 p-4 sm:p-5">
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/15 p-4 sm:p-5">
         <div className="min-w-0">
-          <h2 className="truncate text-xl font-semibold text-white">Registro facial pendiente</h2>
+          <h2 className="truncate text-xl font-semibold text-[#F3FAFA]">Registro facial pendiente</h2>
         </div>
         <button
           type="button"
           onClick={onClose}
           tabIndex={isOpen ? 0 : -1}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-slate-300 transition hover:border-white/20 hover:text-white active:scale-95 touch-manipulation"
+          className="apple-glass-pill flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#F3FAFA] transition active:scale-95 touch-manipulation"
           aria-label="Cerrar panel de pendientes"
         >
           <X size={18} />
@@ -267,12 +290,12 @@ const PendientesSidePanel = ({ isOpen, onClose, pendientes, onSelect, isLoading 
       <div className="flex-1 space-y-3 overflow-y-auto p-4 sm:p-5">
 
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center gap-3 py-10 text-slate-400">
-            <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-cyan-400" />
+          <div className="flex flex-col items-center justify-center gap-3 py-10 text-[#F3FAFA]/80">
+            <div className="h-8 w-8 animate-spin rounded-full border-2 border-white/25 border-b-[#85CED1]" />
             <p className="text-sm">Cargando pendientes...</p>
           </div>
         ) : pendientes.length === 0 ? (
-          <div className="rounded-2xl border border-white/10 bg-white/5 p-5 text-center text-sm text-slate-400">
+          <div className="rounded-2xl border border-white/15 bg-white/10 p-5 text-center text-sm text-[#F3FAFA]/80 backdrop-blur-md">
             No hay empleados con registro pendiente.
           </div>
         ) : (
@@ -282,15 +305,15 @@ const PendientesSidePanel = ({ isOpen, onClose, pendientes, onSelect, isLoading 
               type="button"
               onClick={() => onSelect(empleado)}
               tabIndex={isOpen ? 0 : -1}
-              className="w-full touch-manipulation rounded-2xl border border-white/10 bg-white/5 p-4 text-left transition hover:border-white/20 hover:bg-white/10 active:scale-[0.98]"
+              className="apple-glass-pill w-full touch-manipulation rounded-2xl p-4 text-left transition active:scale-[0.98]"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="truncate font-medium text-white">{empleado.nombre_completo}</p>
-                  <p className="mt-1 truncate text-sm text-slate-400">{empleado.sucursal_nombre || 'Sin sucursal'}</p>
-                  <p className="mt-2 text-xs text-yellow-400">Expira en: {empleado.tiempo_restante_texto || 'N/A'}</p>
+                  <p className="truncate font-semibold text-[#F3FAFA]">{empleado.nombre_completo}</p>
+                  <p className="mt-1 truncate text-sm text-[#85CED1]">{empleado.sucursal_nombre || 'Sin sucursal'}</p>
+                  <p className="mt-2 text-xs font-medium text-amber-200">Expira en: {empleado.tiempo_restante_texto || 'N/A'}</p>
                 </div>
-                <span className="shrink-0 rounded-full bg-rose-500/20 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-rose-200">
+                <span className="shrink-0 rounded-full border border-rose-300/30 bg-rose-500/25 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-rose-100">
                   Pendiente
                 </span>
               </div>
@@ -327,6 +350,7 @@ export function CheckIn() {
   const canvasRef = useRef(null);
   const streamRef = useRef(null);
   const mountedRef = useRef(true);
+  const resultadoTimeoutRef = useRef(null);
 
   const detenerCamara = useCallback(() => {
     if (streamRef.current) {
@@ -402,13 +426,31 @@ export function CheckIn() {
 
     return () => {
       mountedRef.current = false;
+      if (resultadoTimeoutRef.current) {
+        clearTimeout(resultadoTimeoutRef.current);
+      }
       detenerCamara();
     };
   }, [permission, iniciarCamara, detenerCamara]);
 
-  const mostrarResultado = (exito, mensaje, extras = {}) => {
-    setResultado({ exito, mensaje, ...extras });
-    setTimeout(() => setResultado(null), 4000);
+  const mostrarResultado = (estadoOExito, mensaje, extras = {}) => {
+    const estado =
+      typeof estadoOExito === 'string'
+        ? estadoOExito
+        : estadoOExito
+          ? 'exito'
+          : 'error';
+    const duracionMs = extras.duracionMs || (estado === 'aviso' ? 6000 : 4000);
+
+    if (resultadoTimeoutRef.current) {
+      clearTimeout(resultadoTimeoutRef.current);
+    }
+
+    setResultado({ estado, mensaje, ...extras });
+    resultadoTimeoutRef.current = setTimeout(() => {
+      setResultado(null);
+      resultadoTimeoutRef.current = null;
+    }, duracionMs);
   };
 
   const capturarImagen = () => {
@@ -452,17 +494,36 @@ export function CheckIn() {
 
       await reproducirChecada(data.audio_url, mensajeDeVoz);
 
-      mostrarResultado(true, checkinType === 'salida' ? 'Salida registrada' : 'Checada registrada', {
+      mostrarResultado('exito', checkinType === 'salida' ? 'Salida registrada' : 'Checada registrada', {
         empleadoId: data.empleado_id,
         confianza: data.confianza_facial,
-        tieneBono: data.tiene_bono,
         esRetardo: data.es_retardo,
         minutosDiferencia: data.minutos_diferencia,
         tipo: checkinType,
       });
     } catch (error) {
+      const errData = error.response?.data;
+      if (errData?.codigo === 'ENTRADA_ANTICIPADA') {
+        const nombre = errData.empleado_nombre?.trim();
+        const horaRaw = String(errData.hora_permitida || '');
+        const matchHora = horaRaw.match(/^(\d{1,2}):(\d{2})/);
+        const horaPermitida = matchHora
+          ? `${Number(matchHora[1]) % 12 || 12}:${matchHora[2]} ${Number(matchHora[1]) >= 12 ? 'p.m.' : 'a.m.'}`
+          : horaRaw;
+
+        reproducirChecada(
+          errData.audio_url,
+          `${nombre ? `Hola ${nombre}, aún` : 'Aún'} no es tu hora de registro, por favor espera un momento`
+        );
+
+        mostrarResultado('aviso', `Puedes checar a partir de las ${horaPermitida}`, {
+          duracionMs: 10000,
+        });
+        return;
+      }
+
       console.error('Error al capturar y enviar:', error);
-      mostrarResultado(false, error.response?.data?.message || 'No se reconoció el rostro');
+      mostrarResultado('error', errData?.message || 'No se reconoció el rostro');
     } finally {
       setProcesando(false);
       setProcessingType(null);
@@ -544,7 +605,7 @@ export function CheckIn() {
 
   if (permission === 'cargando') {
     return <StatusDisplay
-      icon={<LoaderCircle className="animate-spin text-cyan-400" size={32} />}
+      icon={<LoaderCircle className="animate-spin text-[#F3FAFA]" size={32} />}
       title="Verificando cámara..."
       message="Un momento, por favor."
     />;
@@ -552,7 +613,7 @@ export function CheckIn() {
 
   if (permission === 'denied') {
     return <StatusDisplay
-      icon={<AlertTriangle className="text-red-400" size={32} />}
+      icon={<AlertTriangle className="text-rose-300" size={32} />}
       title="Acceso a la cámara denegado"
       message="Para poder checar, necesitas habilitar el permiso de la cámara en la configuración de tu navegador."
     />;
@@ -560,13 +621,13 @@ export function CheckIn() {
 
   if (permission === 'prompt') {
     return <StatusDisplay
-      icon={<CameraIcon size={32} className="text-cyan-400" />}
+      icon={<CameraIcon size={32} className="text-[#F3FAFA]" />}
       title="Se necesita la cámara"
       message="Para registrar tu asistencia, necesitamos acceso a la cámara."
     >
       <button
         onClick={requestPermission}
-        className="w-full max-w-xs bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-3 px-4 rounded-md transition-colors"
+        className="apple-glass-primary w-full max-w-xs rounded-full px-5 py-3 font-semibold text-[#F3FAFA] transition"
       >
         Activar Cámara
       </button>
@@ -576,26 +637,31 @@ export function CheckIn() {
   // Si llegamos aquí, el permiso está concedido (permission === 'granted')
   return (
     <div
-      className="relative flex h-screen w-full select-none flex-col overflow-hidden bg-[radial-gradient(circle_at_top,rgba(59,130,246,0.22),transparent_30%),radial-gradient(circle_at_bottom_right,rgba(14,165,233,0.18),transparent_25%),linear-gradient(180deg,#020617_0%,#07111f_60%,#020617_100%)] text-white [-webkit-tap-highlight-color:transparent]"
+      className="apple-aqua-bg relative flex h-screen w-full select-none flex-col overflow-hidden text-[#F3FAFA] [-webkit-tap-highlight-color:transparent]"
       style={{ height: '100dvh' }}
     >
+      {/* Volúmenes orgánicos estilo wallpaper Apple en Aqua Splash / Marea / Profundo */}
       <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-        <div className="absolute -left-16 top-6 h-48 w-48 rounded-full bg-blue-500/10 blur-3xl sm:-left-24 sm:top-10 sm:h-72 sm:w-72" />
-        <div className="absolute right-0 top-1/3 h-56 w-56 rounded-full bg-cyan-400/10 blur-3xl sm:h-80 sm:w-80" />
-        <div className="absolute -bottom-8 left-1/3 h-44 w-44 rounded-full bg-sky-400/10 blur-3xl sm:bottom-0 sm:h-64 sm:w-64" />
+        <div className="absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#85CED1]/70 blur-2xl sm:h-120 sm:w-120" />
+        <div className="absolute left-[18%] top-[12%] h-64 w-64 rounded-full bg-[#F3FAFA]/25 blur-3xl sm:h-96 sm:w-96" />
+        <div className="absolute right-[-6%] top-[22%] h-72 w-72 rounded-full bg-[#85CED1]/45 blur-2xl sm:h-104 sm:w-104" />
+        <div className="absolute -bottom-28 right-[8%] h-80 w-80 rounded-full bg-[#0E3A42]/80 blur-3xl sm:h-128 sm:w-lg" />
+        <div className="absolute bottom-[10%] left-[12%] h-64 w-64 rounded-full bg-[#17717F]/65 blur-2xl sm:h-96 sm:w-96" />
       </div>
 
       <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-1 flex-col min-h-0 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-4 sm:pt-4 sm:pb-4 lg:px-5 lg:pt-5 lg:pb-5">
         <AppHeader onOpenPendientes={() => setPanelPendientesAbierto(true)} pendientesCount={pendientesFacial.length} />
 
         <main className="mt-3 flex min-h-0 flex-1 flex-col sm:mt-4">
-          <section className="flex h-full min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/5 shadow-[0_28px_80px_rgba(0,0,0,0.28)] backdrop-blur-2xl sm:rounded-[1.75rem]">
-            <div className="shrink-0 border-b border-white/5 p-4 sm:p-5 lg:p-6">
+          <section className="apple-glass-panel flex h-full min-h-0 flex-1 flex-col overflow-hidden rounded-4xl sm:rounded-[2.4rem]">
+            <div className="shrink-0 border-b border-white/15 px-5 py-4 sm:px-6 sm:py-5 lg:px-7">
               <div>
-                <div className="text-4xl font-medium tabular-nums tracking-tight text-white sm:text-5xl lg:text-6xl">
+                <div className="text-4xl font-medium tabular-nums tracking-tight text-[#F3FAFA] drop-shadow-[0_2px_16px_rgba(14,58,66,0.32)] sm:text-5xl lg:text-6xl">
                   {hora}
                 </div>
-                <div className="mt-2 text-sm text-slate-400 sm:text-base lg:text-lg">{fecha}</div>
+                <div className="mt-1.5 text-sm font-medium text-[#F3FAFA]/85 drop-shadow-[0_1px_8px_rgba(14,58,66,0.28)] sm:text-base lg:text-lg">
+                  {fecha}
+                </div>
               </div>
             </div>
 
@@ -609,42 +675,42 @@ export function CheckIn() {
             />
             <canvas ref={canvasRef} className="hidden" />
 
-            <div className="shrink-0 border-t border-white/5 p-4 sm:p-5 lg:p-6">
+            <div className="shrink-0 border-t border-white/15 px-5 py-4 sm:px-6 sm:py-5">
               <div className="mx-auto max-w-sm">
                 {cargandoDetalles ? (
                   <div className="flex items-center justify-center">
-                    <div className="flex flex-col items-center justify-center gap-3 py-10 text-slate-400">
-                      <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-cyan-400" />
-                      <p className="text-sm">Cargando datos...</p>
+                    <div className="flex flex-col items-center justify-center gap-3 py-10 text-[#F3FAFA]/85">
+                      <div className="h-8 w-8 animate-spin rounded-full border-2 border-white/25 border-b-[#85CED1]" />
+                      <p className="text-sm font-medium">Cargando datos...</p>
                     </div>
                   </div>
                 ) : pendienteSeleccionado ? (
                   <div className="flex flex-col gap-3">
-                    <div className="rounded-2xl border border-blue-400/30 bg-blue-500/10 p-4">
-                      <p className="text-center text-xs text-slate-300">Registrando rostro para:</p>
-                      <p className="mt-1 text-center text-lg font-semibold text-white">{pendienteSeleccionado.nombre_completo}</p>
+                    <div className="rounded-2xl border border-white/20 bg-white/10 p-4 backdrop-blur-md">
+                      <p className="text-center text-xs font-medium text-[#F3FAFA]/80">Registrando rostro para:</p>
+                      <p className="mt-1 text-center text-lg font-semibold text-[#F3FAFA]">{pendienteSeleccionado.nombre_completo}</p>
                     </div>
 
                     <button
                       onClick={registrarFacialPendiente}
                       disabled={procesando || !streamActivo}
-                      className="flex w-full items-center justify-center gap-2 rounded-2xl border border-blue-300/30 bg-blue-600 px-4 py-3.5 text-sm font-semibold tracking-wide text-white shadow-lg shadow-blue-600/25 transition hover:bg-blue-500 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+                      className="apple-glass-primary flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-semibold tracking-wide text-[#F3FAFA] transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
                     >
                       <User size={18} />
                       {procesando ? 'Procesando...' : 'Completar registro facial'}
                     </button>
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-2 gap-2.5">
                       <button
                         onClick={enviarSolicitudCorreccion}
                         disabled={solicitudEnviando}
-                        className="flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-3 py-2.5 text-xs font-medium text-slate-300 transition hover:border-slate-600 hover:bg-slate-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 touch-manipulation"
+                        className="apple-glass-pill flex items-center justify-center gap-2 rounded-full px-3 py-2.5 text-xs font-medium text-[#F3FAFA] transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 touch-manipulation"
                       >
                         <HelpCircle size={14} />
                         {solicitudEnviando ? 'Enviando...' : 'Pedir ayuda'}
                       </button>
                       <button
                         onClick={() => setPendienteSeleccionado(null)} // Cancela el modo de registro facial
-                        className="flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800 px-3 py-2.5 text-xs font-medium text-slate-300 transition hover:border-slate-600 hover:bg-slate-700 active:scale-[0.98] touch-manipulation"
+                        className="apple-glass-pill flex items-center justify-center gap-2 rounded-full px-3 py-2.5 text-xs font-medium text-[#F3FAFA] transition active:scale-[0.98] touch-manipulation"
                       >
                         <X size={14} />
                         Cancelar
@@ -652,13 +718,13 @@ export function CheckIn() {
                     </div>
                   </div>
                 ) : (
-                  <div className="flex flex-col gap-2">
+                  <div className="flex flex-col gap-2.5">
                     <div className="grid grid-cols-2 gap-3">
                       <button
                         onPointerDownCapture={desbloquearAudio}
                         onClick={() => capturarYEnviar('entrada')}
                         disabled={procesando || !streamActivo}
-                        className="group flex items-center justify-center gap-2 rounded-2xl border border-blue-300/30 bg-blue-600 px-4 py-4 text-sm font-semibold tracking-wide text-white shadow-lg shadow-blue-600/25 transition hover:bg-blue-500 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+                        className="apple-glass-primary group flex items-center justify-center gap-2 rounded-full px-5 py-4 text-sm font-semibold tracking-wide text-[#F3FAFA] drop-shadow-[0_1px_6px_rgba(14,58,66,0.3)] transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
                       >
                         <RefreshCw
                           size={16}
@@ -672,7 +738,7 @@ export function CheckIn() {
                         onPointerDownCapture={desbloquearAudio}
                         onClick={() => capturarYEnviar('salida')}
                         disabled={procesando || !streamActivo}
-                        className="group flex items-center justify-center gap-2 rounded-2xl border border-slate-700 bg-slate-800/80 px-4 py-4 text-sm font-medium tracking-wide text-slate-300 transition hover:border-slate-600 hover:bg-slate-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+                        className="apple-glass-pill group flex items-center justify-center gap-2 rounded-full px-5 py-4 text-sm font-medium tracking-wide text-[#F3FAFA] drop-shadow-[0_1px_6px_rgba(14,58,66,0.28)] transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
                       >
                         <RefreshCw
                           size={16}
@@ -686,7 +752,7 @@ export function CheckIn() {
                     <Link
                       to="/portal"
                       onClick={detenerCamara}
-                      className="w-full text-center rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-2.5 text-xs font-medium text-slate-300 transition hover:border-slate-600 hover:bg-slate-700 active:scale-[0.98] sm:hidden"
+                      className="apple-glass-pill w-full rounded-full px-4 py-2.5 text-center text-xs font-medium text-[#F3FAFA] transition active:scale-[0.98] sm:hidden"
                     >
                       Consultar mis registros
                     </Link>
@@ -717,7 +783,7 @@ export function CheckIn() {
       <Link
         to="/portal"
         onClick={detenerCamara}
-        className="hidden sm:block fixed bottom-4 right-4 z-20 rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-medium text-white shadow-lg backdrop-blur-sm transition hover:bg-white/20 active:scale-95 sm:bottom-5 sm:right-5 lg:bottom-6 lg:right-6"
+        className="apple-glass-pill fixed bottom-4 right-4 z-20 hidden rounded-full px-5 py-3 text-sm font-medium text-[#F3FAFA] drop-shadow-[0_1px_6px_rgba(14,58,66,0.3)] transition active:scale-95 sm:bottom-5 sm:right-5 sm:block lg:bottom-6 lg:right-6"
       >
         Consultar mis registros
       </Link>
@@ -725,7 +791,7 @@ export function CheckIn() {
         <Link
           to="/admin/login"
           onClick={detenerCamara}
-          className="fixed bottom-4 left-4 z-20 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-white/40 backdrop-blur-sm transition hover:bg-white/10 hover:text-white/70 active:scale-95"
+          className="apple-glass-pill fixed bottom-4 left-4 z-20 rounded-full px-4 py-2 text-xs font-medium text-[#F3FAFA]/85 transition hover:text-white active:scale-95"
         >
           Admin
         </Link>

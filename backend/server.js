@@ -44,7 +44,22 @@ app.use('/api/portal', portalRoutes);
 app.use('/api/usuarios', usuariosRoutes);
 
 const PORT = process.env.PORT || 3001;
+const pool = require('./db/pool');
 
-app.listen(PORT, () => {
-  console.log(`Servidor en funcionamiento en el puerto ${PORT}`);
+async function asegurarEsquema() {
+  try {
+    await pool.query(`
+      ALTER TABLE turnos
+      ADD COLUMN IF NOT EXISTS minutos_anticipacion INTEGER
+      CHECK (minutos_anticipacion IS NULL OR minutos_anticipacion BETWEEN 0 AND 240)
+    `);
+  } catch (error) {
+    console.error('Error al verificar columna minutos_anticipacion en turnos:', error.message || error);
+  }
+}
+
+asegurarEsquema().finally(() => {
+  app.listen(PORT, () => {
+    console.log(`Servidor en funcionamiento en el puerto ${PORT}`);
+  });
 });

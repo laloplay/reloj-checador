@@ -5,6 +5,33 @@ const authenticateAdmin = require('../middleware/auth');
 const router = express.Router();
 router.use(authenticateAdmin);
 
+function parseMinutosAnticipacion(value) {
+  if (value === null || value === undefined) {
+    return { ok: true, value: null };
+  }
+  if (typeof value === 'string' && value.trim() === '') {
+    return { ok: true, value: null };
+  }
+
+  const texto = String(value).trim();
+  if (!/^\d+$/.test(texto)) {
+    return {
+      ok: false,
+      error: 'minutos_anticipacion debe ser un número entero entre 0 y 240, o quedar vacío',
+    };
+  }
+
+  const numero = Number.parseInt(texto, 10);
+  if (!Number.isInteger(numero) || numero < 0 || numero > 240) {
+    return {
+      ok: false,
+      error: 'minutos_anticipacion debe estar entre 0 y 240 minutos',
+    };
+  }
+
+  return { ok: true, value: numero };
+}
+
 router.get('/', async (req, res) => {
   try {
     const { rows } = await pool.query('SELECT * FROM turnos ORDER BY created_at DESC');
@@ -16,9 +43,14 @@ router.get('/', async (req, res) => {
 });
 
 router.post('/', async (req, res) => {
-  const { nombre, hora_inicio, hora_fin, minutos_bono, activo, sucursal_id, bono_activo } = req.body;
+  const { nombre, hora_inicio, hora_fin, minutos_anticipacion, activo, sucursal_id } = req.body;
   if (!nombre || !hora_inicio || !hora_fin) {
     return res.status(400).json({ message: 'nombre, hora_inicio y hora_fin son obligatorios' });
+  }
+
+  const parsedAnticipacion = parseMinutosAnticipacion(minutos_anticipacion);
+  if (!parsedAnticipacion.ok) {
+    return res.status(400).json({ message: parsedAnticipacion.error });
   }
 
   const [h1, m1] = hora_inicio.split(':').map(Number);
@@ -28,8 +60,16 @@ router.post('/', async (req, res) => {
 
   try {
     const { rows } = await pool.query(
-      'INSERT INTO turnos (nombre, hora_inicio, hora_fin, duracion_horas, minutos_bono, activo, sucursal_id, bono_activo) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *',
-      [nombre, hora_inicio, hora_fin, duracion_horas, minutos_bono || 10, activo !== false, sucursal_id || null, bono_activo !== false]
+      'INSERT INTO turnos (nombre, hora_inicio, hora_fin, duracion_horas, minutos_anticipacion, activo, sucursal_id) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *',
+      [
+        nombre,
+        hora_inicio,
+        hora_fin,
+        duracion_horas,
+        parsedAnticipacion.value,
+        activo !== false,
+        sucursal_id || null,
+      ]
     );
     res.status(201).json(rows[0]);
   } catch (error) {
@@ -40,7 +80,16 @@ router.post('/', async (req, res) => {
 
 router.put('/:id', async (req, res) => {
   const { id } = req.params;
-  const { nombre, hora_inicio, hora_fin, minutos_bono, activo, sucursal_id, bono_activo } = req.body;
+  const { nombre, hora_inicio, hora_fin, minutos_anticipacion, activo, sucursal_id } = req.body;
+
+  if (!nombre || !hora_inicio || !hora_fin) {
+    return res.status(400).json({ message: 'nombre, hora_inicio y hora_fin son obligatorios' });
+  }
+
+  const parsedAnticipacion = parseMinutosAnticipacion(minutos_anticipacion);
+  if (!parsedAnticipacion.ok) {
+    return res.status(400).json({ message: parsedAnticipacion.error });
+  }
 
   const [h1, m1] = hora_inicio.split(':').map(Number);
   const [h2, m2] = hora_fin.split(':').map(Number);
@@ -49,8 +98,17 @@ router.put('/:id', async (req, res) => {
 
   try {
     const { rows } = await pool.query(
-      'UPDATE turnos SET nombre = $1, hora_inicio = $2, hora_fin = $3, duracion_horas = $4, minutos_bono = $5, activo = $6, sucursal_id = $7, bono_activo = $8 WHERE id = $9 RETURNING *',
-      [nombre, hora_inicio, hora_fin, duracion_horas, minutos_bono, activo, sucursal_id || null, bono_activo, id]
+      'UPDATE turnos SET nombre = $1, hora_inicio = $2, hora_fin = $3, duracion_horas = $4, minutos_anticipacion = $5, activo = $6, sucursal_id = $7 WHERE id = $8 RETURNING *',
+      [
+        nombre,
+        hora_inicio,
+        hora_fin,
+        duracion_horas,
+        parsedAnticipacion.value,
+        activo !== false,
+        sucursal_id || null,
+        id,
+      ]
     );
 
     if (rows.length === 0) {
@@ -81,3 +139,4 @@ router.delete('/:id', authenticateAdmin, async (req, res) => {
 });
 
 module.exports = router;
+module.exports.parseMinutosAnticipacion = parseMinutosAnticipacion;

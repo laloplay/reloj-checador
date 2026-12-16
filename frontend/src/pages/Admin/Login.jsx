@@ -48,31 +48,39 @@ export function AdminLogin() {
 
   return (
     <div
-      className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_top,rgba(59,130,246,0.22),transparent_30%),radial-gradient(circle_at_bottom_right,rgba(14,165,233,0.18),transparent_25%),linear-gradient(180deg,#020617_0%,#07111f_60%,#020617_100%)] p-3 text-white [-webkit-tap-highlight-color:transparent] sm:p-4"
+      className="apple-aqua-bg relative flex min-h-screen w-full items-center justify-center overflow-hidden p-3 text-[#F3FAFA] [-webkit-tap-highlight-color:transparent] sm:p-4"
       style={{ minHeight: '100dvh' }}
     >
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -left-16 top-6 h-48 w-48 rounded-full bg-blue-500/10 blur-3xl sm:-left-24 sm:top-10 sm:h-72 sm:w-72" />
-        <div className="absolute right-0 top-1/3 h-56 w-56 rounded-full bg-cyan-400/10 blur-3xl sm:h-80 sm:w-80" />
-        <div className="absolute -bottom-8 left-1/3 h-44 w-44 rounded-full bg-sky-400/10 blur-3xl sm:bottom-0 sm:h-64 sm:w-64" />
+        <div className="absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#85CED1]/70 blur-2xl sm:h-[30rem] sm:w-[30rem]" />
+        <div className="absolute left-[18%] top-[12%] h-64 w-64 rounded-full bg-[#F3FAFA]/25 blur-3xl sm:h-96 sm:w-96" />
+        <div className="absolute right-[-6%] top-[22%] h-72 w-72 rounded-full bg-[#85CED1]/45 blur-2xl sm:h-[26rem] sm:w-[26rem]" />
+        <div className="absolute -bottom-28 right-[8%] h-80 w-80 rounded-full bg-[#0E3A42]/80 blur-3xl sm:h-[32rem] sm:w-[32rem]" />
+        <div className="absolute bottom-[10%] left-[12%] h-64 w-64 rounded-full bg-[#17717F]/65 blur-2xl sm:h-96 sm:w-96" />
       </div>
 
       <div className="relative z-10 w-full max-w-md">
-        <header className="mb-4 flex items-center justify-center rounded-[1.25rem] border border-white/10 bg-white/5 px-5 py-3 shadow-lg shadow-black/20 backdrop-blur-2xl sm:mb-5 sm:rounded-[1.75rem]">
+        <header className="apple-glass-panel mb-4 flex items-center justify-center rounded-full px-5 py-3 sm:mb-5">
           <Logo size="header" />
         </header>
 
-        <main className="overflow-hidden rounded-3xl border border-white/10 bg-white/5 shadow-[0_28px_80px_rgba(0,0,0,0.28)] backdrop-blur-2xl sm:rounded-[1.75rem]">
-          <div className="border-b border-white/5 p-5 sm:p-7">
-            <h1 className="text-3xl font-medium tracking-tight text-white sm:text-4xl">Panel Admin</h1>
-            <p className="mt-2 text-sm text-slate-400 sm:text-base">Ingresa tus credenciales para continuar.</p>
+        <main className="apple-glass-panel overflow-hidden rounded-[2rem]">
+          <div className="border-b border-white/15 p-5 sm:p-7">
+            <h1 className="text-3xl font-medium tracking-tight text-[#F3FAFA] drop-shadow-[0_2px_14px_rgba(14,58,66,0.3)] sm:text-4xl">
+              Panel Admin
+            </h1>
+            <p className="mt-2 text-sm text-[#F3FAFA]/80 sm:text-base">
+              Ingresa tus credenciales para continuar.
+            </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5 p-5 sm:p-7">
             <div>
-              <label className="mb-2 block text-sm font-medium tracking-wide text-slate-200">Usuario</label>
+              <label className="mb-2 block text-sm font-medium tracking-wide text-[#F3FAFA]/90">
+                Usuario
+              </label>
               <div className="relative">
-                <UserRound className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={17} />
+                <UserRound className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#85CED1]" size={17} />
                 <input
                   type="text"
                   value={username}
@@ -80,36 +88,38 @@ export function AdminLogin() {
                   onBlur={() => setUsername((prev) => prev.trim())}
                   placeholder="admin"
                   autoComplete="username"
-                  className="w-full rounded-xl border border-white/10 bg-slate-950/50 py-3 pl-11 pr-4 text-white placeholder-slate-500 outline-none transition focus:border-cyan-400/50 focus:bg-slate-950/70 focus:ring-2 focus:ring-cyan-400/15"
+                  className="apple-glass-input w-full rounded-2xl py-3 pl-11 pr-4 text-sm transition"
                 />
               </div>
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-medium tracking-wide text-slate-200">Contraseña</label>
+              <label className="mb-2 block text-sm font-medium tracking-wide text-[#F3FAFA]/90">
+                Contraseña
+              </label>
               <div className="relative">
-                <LockKeyhole className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={17} />
+                <LockKeyhole className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#85CED1]" size={17} />
                 <input
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   autoComplete="current-password"
-                  className="w-full rounded-xl border border-white/10 bg-slate-950/50 py-3 pl-11 pr-4 text-white placeholder-slate-500 outline-none transition focus:border-cyan-400/50 focus:bg-slate-950/70 focus:ring-2 focus:ring-cyan-400/15"
+                  className="apple-glass-input w-full rounded-2xl py-3 pl-11 pr-4 text-sm transition"
                 />
               </div>
             </div>
 
             {error && (
-              <div className="rounded-xl border border-rose-400/20 bg-rose-500/10 p-3">
-                <p className="text-sm text-rose-200">{error}</p>
+              <div className="rounded-2xl border border-rose-300/35 bg-rose-500/20 p-3 backdrop-blur-md">
+                <p className="text-sm text-rose-100">{error}</p>
               </div>
             )}
 
             <button
               type="submit"
               disabled={cargando}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-600 py-3 font-medium tracking-wide text-white shadow-lg shadow-cyan-950/30 transition hover:bg-cyan-500 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
+              className="apple-glass-primary flex w-full items-center justify-center gap-2 rounded-full py-3.5 font-semibold tracking-wide text-[#F3FAFA] transition active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {cargando ? (
                 <>
@@ -126,7 +136,9 @@ export function AdminLogin() {
           </form>
         </main>
 
-        <p className="mt-5 text-center text-xs tracking-wide text-slate-500">Reloj Checador © 2026 UNIFAM</p>
+        <p className="mt-5 text-center text-xs tracking-wide text-[#F3FAFA]/70">
+          Reloj Checador © 2026 UNIFAM
+        </p>
       </div>
     </div>
   );

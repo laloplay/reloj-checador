@@ -59,10 +59,7 @@ router.post('/consultar', verifyDevice, async (req, res) => {
         asistencias: calendario.estadisticas.total_entradas - calendario.estadisticas.total_retardos,
         retardos: calendario.estadisticas.total_retardos,
         faltas: calendario.estadisticas.total_faltas,
-        bonos: calendario.estadisticas.total_bonos,
         dias: calendario.dias,
-        bono_primera_quincena: calendario.bono_primera_quincena,
-        bono_segunda_quincena: calendario.bono_segunda_quincena,
       },
     });
   } catch (error) {

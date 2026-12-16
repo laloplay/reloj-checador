@@ -162,9 +162,9 @@ export function AdminDispositivos() {
 
   const getEstadoBadge = (estado) => {
     const badgeMap = {
-      pendiente: 'bg-amber-500/10 text-amber-300 border-amber-400/20',
-      aprobado: 'bg-emerald-500/10 text-emerald-300 border-emerald-400/20',
-      rechazado: 'bg-rose-500/10 text-rose-300 border-rose-400/20',
+      pendiente: 'bg-amber-500/24 text-amber-100 border-amber-200/35',
+      aprobado: 'bg-emerald-500/22 text-emerald-100 border-emerald-200/35',
+      rechazado: 'bg-rose-500/24 text-rose-100 border-rose-200/35',
     };
     return badgeMap[estado] || badgeMap.pendiente;
   };
@@ -180,60 +180,59 @@ export function AdminDispositivos() {
 
   if (cargando) {
     return (
-      <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-950 text-white">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.14),transparent_32%),radial-gradient(circle_at_top_right,rgba(59,130,246,0.18),transparent_30%),radial-gradient(circle_at_bottom,rgba(15,23,42,0.96),rgba(2,6,23,1))]" />
-        <div className="absolute inset-0 opacity-[0.03] bg-[linear-gradient(rgba(255,255,255,0.9)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.9)_1px,transparent_1px)] bg-size-[36px_36px]" />
-        <div className="relative text-center">
-          <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-b-2 border-cyan-500"></div>
-          <p className="tracking-wide text-slate-400">Cargando dispositivos...</p>
+      <div className="flex min-h-[60vh] items-center justify-center px-4 text-[#F3FAFA]">
+        <div className="apple-glass-panel rounded-3xl px-8 py-8 text-center">
+          <div className="mx-auto mb-4 h-11 w-11 animate-spin rounded-full border-2 border-[#F3FAFA]/25 border-t-[#85CED1]" />
+          <p className="text-sm tracking-wide text-[#F3FAFA]/85">Cargando dispositivos...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-slate-950 text-white">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.14),transparent_32%),radial-gradient(circle_at_top_right,rgba(59,130,246,0.18),transparent_30%),radial-gradient(circle_at_bottom,rgba(15,23,42,0.96),rgba(2,6,23,1))]" />
-      <div className="absolute inset-0 opacity-[0.03] bg-[linear-gradient(rgba(255,255,255,0.9)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.9)_1px,transparent_1px)] bg-size-[36px_36px]" />
-
+    <div className="relative min-h-full text-[#F3FAFA]">
       <div className="relative mx-auto flex max-w-7xl flex-col gap-6 px-4 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
-        <div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="mt-3 text-3xl font-medium tracking-tight text-white sm:text-4xl">Dispositivos</h1>
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#F3FAFA] drop-shadow-[0_2px_10px_rgba(14,58,66,0.28)] sm:text-4xl">
+              Dispositivos
+            </h1>
           </div>
         </div>
 
         {dispositivos.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-white/10 bg-white/3 px-6 py-16 text-center">
-            <Smartphone className="mx-auto mb-4 text-slate-600" size={34} />
-            <p className="font-medium text-slate-300">No hay dispositivos registrados</p>
-            <p className="mt-1 text-sm text-slate-500">Los dispositivos que inicien sesión aparecerán aquí.</p>
+          <div className="apple-glass-panel rounded-3xl px-6 py-16 text-center">
+            <Smartphone className="mx-auto mb-4 text-[#F3FAFA]/55" size={34} />
+            <p className="font-medium text-[#F3FAFA]">No hay dispositivos registrados</p>
+            <p className="mt-1 text-sm text-[#F3FAFA]/75">
+              Los dispositivos que inicien sesión aparecerán aquí.
+            </p>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-3xl border border-white/10 bg-white/4 shadow-[0_20px_60px_rgba(0,0,0,0.18)] backdrop-blur-xl">
+          <div className="apple-glass-panel overflow-hidden rounded-3xl">
             <div className="overflow-x-auto">
               <table className="w-full min-w-225 border-collapse">
                 <thead>
-                  <tr className="border-b border-white/10 bg-white/2">
-                    <th className="text-left px-5 py-4 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                  <tr className="border-b border-[#F3FAFA]/18 bg-[#0E3A42]/18">
+                    <th className="px-5 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                       Dispositivo
                     </th>
-                    <th className="text-left px-5 py-4 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400 hidden md:table-cell">
+                    <th className="hidden px-5 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80 md:table-cell">
                       Sucursal
                     </th>
-                    <th className="text-left px-5 py-4 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400 hidden lg:table-cell">
+                    <th className="hidden px-5 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80 lg:table-cell">
                       Ubicación
                     </th>
-                    <th className="text-left px-5 py-4 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                    <th className="px-5 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                       Estado
                     </th>
-                    <th className="text-left px-5 py-4 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                    <th className="px-5 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                       Tipo
                     </th>
-                    <th className="text-left px-5 py-4 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                    <th className="px-5 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                       Registrado
                     </th>
-                    <th className="text-center px-5 py-4 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                    <th className="px-5 py-4 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                       Acciones
                     </th>
                   </tr>
@@ -242,56 +241,69 @@ export function AdminDispositivos() {
                   {dispositivos.map((dispositivo) => {
                     const sucursalAsignada = sucursales.find((s) => s.id === dispositivo.sucursal_id);
                     return (
-                      <tr key={dispositivo.id} className="border-b border-white/10 hover:bg-cyan-500/5 transition-colors">
-                        <td className="py-4 px-4">
-                          <div className="text-white font-medium">{dispositivo.nombre_dispositivo || 'Sin nombre'}</div>
-                          <div className="text-gray-500 text-sm mt-1 font-mono">
+                      <tr
+                        key={dispositivo.id}
+                        className="border-b border-[#F3FAFA]/12 transition-colors hover:bg-[#F3FAFA]/8"
+                      >
+                        <td className="px-5 py-4">
+                          <div className="font-medium text-[#F3FAFA]">
+                            {dispositivo.nombre_dispositivo || 'Sin nombre'}
+                          </div>
+                          <div className="mt-1 font-mono text-xs text-[#F3FAFA]/65">
                             {dispositivo.fingerprint.substring(0, 12)}...
                           </div>
                         </td>
-                        <td className="py-4 px-4 text-gray-400 text-sm hidden md:table-cell">
-                          {sucursalAsignada?.nombre || <span className="text-gray-500">Sin asignar</span>}
+                        <td className="hidden px-5 py-4 text-sm text-[#F3FAFA]/85 md:table-cell">
+                          {sucursalAsignada?.nombre || (
+                            <span className="text-[#F3FAFA]/55">Sin asignar</span>
+                          )}
                         </td>
-                        <td className="py-4 px-4 text-gray-400 text-sm hidden lg:table-cell">
+                        <td className="hidden px-5 py-4 text-sm text-[#F3FAFA]/80 lg:table-cell">
                           {dispositivo.ubicacion || 'N/A'}
                         </td>
-                        <td className="py-4 px-4">
+                        <td className="px-5 py-4">
                           <span
-                            className={`inline-block px-3 py-1 rounded-full text-sm font-medium border ${getEstadoBadge(dispositivo.estado)
-                              }`}
+                            className={`inline-block rounded-full border px-3 py-1 text-xs font-medium ${getEstadoBadge(
+                              dispositivo.estado
+                            )}`}
                           >
                             {getEstadoTexto(dispositivo.estado)}
                           </span>
                         </td>
-                        <td className="py-4 px-4">
+                        <td className="px-5 py-4">
                           {dispositivo.estado === 'aprobado' ? (
-                            <span className={`inline-block px-3 py-1 rounded-full text-sm font-medium border ${dispositivo.tipo === 'administracion'
-                                ? 'bg-cyan-500/10 text-cyan-300 border-cyan-400/20'
-                                : 'bg-white/5 text-slate-300 border-white/10'
-                              }`}>
+                            <span
+                              className={`inline-block rounded-full border px-3 py-1 text-xs font-medium ${
+                                dispositivo.tipo === 'administracion'
+                                  ? 'border-[#85CED1]/45 bg-[#17717F]/38 text-[#F3FAFA]'
+                                  : 'border-[#F3FAFA]/25 bg-[#0E3A42]/28 text-[#F3FAFA]/90'
+                              }`}
+                            >
                               {dispositivo.tipo === 'administracion' ? 'Admin' : 'Kiosco'}
                             </span>
                           ) : (
-                            <span className="text-gray-500 text-sm">—</span>
+                            <span className="text-sm text-[#F3FAFA]/50">—</span>
                           )}
                         </td>
-                        <td className="py-4 px-4 text-gray-400 text-sm">
+                        <td className="px-5 py-4 text-sm text-[#F3FAFA]/80">
                           {new Date(dispositivo.created_at).toLocaleDateString('es-ES')}
                         </td>
-                        <td className="py-4 px-4">
+                        <td className="px-5 py-4">
                           {dispositivo.estado === 'pendiente' ? (
-                            <div className="flex flex-wrap gap-2 justify-center items-center">
+                            <div className="flex flex-wrap items-center justify-center gap-2">
                               <select
                                 value={sucursalesSeleccionadas[dispositivo.id] || ''}
                                 onChange={(e) => handleSucursalChange(dispositivo.id, e.target.value)}
-                                className="px-3 py-2 bg-black/20 border border-white/5 rounded-xl text-white text-sm focus:outline-none focus:border-cyan-400 focus:bg-white/10 shadow-inner transition"
+                                className="apple-glass-input rounded-xl px-3 py-2 text-xs"
                                 onClick={(e) => e.stopPropagation()}
                               >
-                                <option value="" disabled className="bg-slate-900 text-white">Asignar sucursal</option>
+                                <option value="" disabled>
+                                  Asignar sucursal
+                                </option>
                                 {sucursales
                                   .filter((s) => s.activo)
                                   .map((sucursal) => (
-                                    <option key={sucursal.id} value={sucursal.id} className="bg-slate-900 text-white">
+                                    <option key={sucursal.id} value={sucursal.id}>
                                       {sucursal.nombre}
                                     </option>
                                   ))}
@@ -299,62 +311,62 @@ export function AdminDispositivos() {
                               <select
                                 value={tiposSeleccionados[dispositivo.id] || 'kiosco'}
                                 onChange={(e) => handleTipoChange(dispositivo.id, e.target.value)}
-                                className="px-3 py-2 bg-black/20 border border-white/5 rounded-xl text-white text-sm focus:outline-none focus:border-cyan-400 focus:bg-white/10 shadow-inner transition"
+                                className="apple-glass-input rounded-xl px-3 py-2 text-xs"
                                 onClick={(e) => e.stopPropagation()}
                               >
-                                <option value="kiosco" className="bg-slate-900 text-white">🖥️ Kiosco</option>
-                                <option value="administracion" className="bg-slate-900 text-white">⚙️ Administración</option>
+                                <option value="kiosco">🖥️ Kiosco</option>
+                                <option value="administracion">⚙️ Administración</option>
                               </select>
                               <button
                                 onClick={() => aprobar(dispositivo.id)}
                                 disabled={procesandoId === dispositivo.id}
-                                className="inline-flex items-center gap-1 px-3 py-2 bg-emerald-500/10 text-emerald-300 border border-emerald-400/20 rounded-xl hover:bg-emerald-500/20 disabled:opacity-50 disabled:cursor-not-allowed transition text-sm"
+                                className="inline-flex items-center gap-1 rounded-full border border-emerald-200/35 bg-emerald-500/24 px-3 py-1.5 text-xs font-medium text-emerald-50 transition hover:bg-emerald-500/35 disabled:cursor-not-allowed disabled:opacity-50"
                               >
-                                <Check size={16} />
+                                <Check size={14} />
                                 Aprobar
                               </button>
                               <button
                                 onClick={() => rechazar(dispositivo.id)}
                                 disabled={procesandoId === dispositivo.id}
-                                className="inline-flex items-center gap-1 px-3 py-2 bg-rose-500/10 text-rose-300 border border-rose-400/20 rounded-xl hover:bg-rose-500/20 disabled:opacity-50 disabled:cursor-not-allowed transition text-sm"
+                                className="inline-flex items-center gap-1 rounded-full border border-rose-200/35 bg-rose-500/24 px-3 py-1.5 text-xs font-medium text-rose-50 transition hover:bg-rose-500/35 disabled:cursor-not-allowed disabled:opacity-50"
                               >
-                                <X size={16} />
+                                <X size={14} />
                                 Rechazar
                               </button>
                               <button
                                 onClick={() => iniciarEdicion(dispositivo)}
                                 disabled={procesandoId === dispositivo.id}
                                 title="Editar dispositivo"
-                                className="inline-flex items-center gap-1 px-3 py-2 bg-cyan-500/10 text-cyan-300 border border-cyan-400/20 rounded-xl hover:bg-cyan-500/20 disabled:opacity-50 transition text-sm"
+                                className="apple-glass-pill inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium text-[#F3FAFA] disabled:opacity-50"
                               >
-                                <Pencil size={16} /> Editar
+                                <Pencil size={14} /> Editar
                               </button>
                               <button
                                 onClick={() => eliminar(dispositivo.id)}
                                 disabled={procesandoId === dispositivo.id}
                                 title="Eliminar dispositivo"
-                                className="inline-flex items-center gap-1 px-3 py-2 bg-rose-500/10 text-rose-300 border border-rose-400/20 rounded-xl hover:bg-rose-500/20 disabled:opacity-50 transition text-sm"
+                                className="inline-flex items-center gap-1 rounded-full border border-rose-200/35 bg-rose-500/24 px-3 py-1.5 text-xs font-medium text-rose-50 transition hover:bg-rose-500/35 disabled:opacity-50"
                               >
-                                <Trash2 size={16} /> Eliminar
+                                <Trash2 size={14} /> Eliminar
                               </button>
                             </div>
                           ) : (
-                            <div className="flex gap-2 justify-center items-center">
+                            <div className="flex items-center justify-center gap-2">
                               <button
                                 onClick={() => iniciarEdicion(dispositivo)}
                                 disabled={procesandoId === dispositivo.id}
                                 title="Editar dispositivo"
-                                className="inline-flex items-center gap-1 px-3 py-2 bg-cyan-500/10 text-cyan-300 border border-cyan-400/20 rounded-xl hover:bg-cyan-500/20 disabled:opacity-50 transition text-sm"
+                                className="apple-glass-pill inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium text-[#F3FAFA] disabled:opacity-50"
                               >
-                                <Pencil size={16} /> Editar
+                                <Pencil size={14} /> Editar
                               </button>
                               <button
                                 onClick={() => eliminar(dispositivo.id)}
                                 disabled={procesandoId === dispositivo.id}
                                 title="Eliminar dispositivo"
-                                className="inline-flex items-center gap-1 px-3 py-2 bg-rose-500/10 text-rose-300 border border-rose-400/20 rounded-xl hover:bg-rose-500/20 disabled:opacity-50 transition text-sm"
+                                className="inline-flex items-center gap-1.5 rounded-full border border-rose-200/35 bg-rose-500/24 px-3.5 py-1.5 text-xs font-medium text-rose-50 transition hover:bg-rose-500/35 disabled:opacity-50"
                               >
-                                <Trash2 size={16} /> Eliminar
+                                <Trash2 size={14} /> Eliminar
                               </button>
                             </div>
                           )}
@@ -372,40 +384,40 @@ export function AdminDispositivos() {
         {dispositivoEditando && (
           <div
             onClick={cerrarModalEdicion}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-md sm:p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E3A42]/45 p-3 backdrop-blur-md sm:p-4"
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-md flex-col overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/2 shadow-[0_24px_80px_rgba(0,0,0,0.5)] backdrop-blur-3xl"
+              className="apple-glass-sheet flex max-h-[calc(100dvh-1.5rem)] w-full max-w-md flex-col overflow-hidden rounded-[2rem]"
             >
-              <div className="flex items-center justify-between border-b border-white/10 px-5 pb-4 pt-5 sm:px-7 sm:pb-5 sm:pt-6">
+              <div className="flex items-center justify-between border-b border-[#F3FAFA]/16 px-5 pb-4 pt-5 sm:px-7 sm:pb-5 sm:pt-6">
                 <div className="min-w-0">
-                  <h2 className="m-0 text-lg font-light tracking-wide text-gray-100">
+                  <h2 className="m-0 text-lg font-semibold tracking-tight text-[#F3FAFA]">
                     Editar dispositivo
                   </h2>
-                  <p className="mt-1 truncate font-mono text-xs text-slate-500">
+                  <p className="mt-1 truncate font-mono text-xs text-[#F3FAFA]/70">
                     ID: {dispositivoEditando.fingerprint?.substring(0, 16)}...
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={cerrarModalEdicion}
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-gray-400 transition hover:bg-white/10 hover:text-gray-200"
+                  className="apple-glass-pill flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#F3FAFA]"
                 >
                   <X size={16} />
                 </button>
               </div>
 
               <form onSubmit={guardarEdicion} className="flex max-h-[calc(100dvh-10rem)] flex-col">
-                <div className="flex flex-col gap-4 overflow-y-auto px-5 py-5 sm:px-7">
+                <div className="custom-scrollbar flex flex-col gap-4 overflow-y-auto px-5 py-5 sm:px-7">
                   {errorEdicion && (
-                    <div className="rounded-xl border border-rose-400/20 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300">
+                    <div className="rounded-2xl border border-rose-200/40 bg-rose-500/24 px-3.5 py-2.5 text-xs text-rose-50">
                       {errorEdicion}
                     </div>
                   )}
 
                   <div>
-                    <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-widest text-gray-500">
+                    <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                       Nombre del dispositivo
                     </label>
                     <input
@@ -414,12 +426,12 @@ export function AdminDispositivos() {
                       onChange={(e) => actualizarCampo('nombre_dispositivo', e.target.value)}
                       placeholder="Ej. Kiosco Entrada Principal"
                       required
-                      className="w-full rounded-xl border border-white/5 bg-black/20 px-3 py-2.5 text-sm text-white shadow-inner transition focus:border-cyan-400 focus:bg-white/10 focus:outline-none"
+                      className="apple-glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm"
                     />
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-widest text-gray-500">
+                    <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                       Ubicación
                     </label>
                     <input
@@ -427,30 +439,24 @@ export function AdminDispositivos() {
                       value={formularioEdicion.ubicacion}
                       onChange={(e) => actualizarCampo('ubicacion', e.target.value)}
                       placeholder="Ej. Recepción Planta Baja"
-                      className="w-full rounded-xl border border-white/5 bg-black/20 px-3 py-2.5 text-sm text-white shadow-inner transition focus:border-cyan-400 focus:bg-white/10 focus:outline-none"
+                      className="apple-glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm"
                     />
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-widest text-gray-500">
+                    <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                       Sucursal
                     </label>
                     <select
                       value={formularioEdicion.sucursal_id}
                       onChange={(e) => actualizarCampo('sucursal_id', e.target.value)}
-                      className="w-full rounded-xl border border-white/5 bg-black/20 px-3 py-2.5 text-sm text-white shadow-inner transition focus:border-cyan-400 focus:bg-white/10 focus:outline-none"
+                      className="apple-glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm"
                     >
-                      <option value="" className="bg-slate-900 text-white">
-                        Sin sucursal asignada
-                      </option>
+                      <option value="">Sin sucursal asignada</option>
                       {sucursales
                         .filter((s) => s.activo)
                         .map((sucursal) => (
-                          <option
-                            key={sucursal.id}
-                            value={sucursal.id}
-                            className="bg-slate-900 text-white"
-                          >
+                          <option key={sucursal.id} value={sucursal.id}>
                             {sucursal.nombre}
                           </option>
                         ))}
@@ -458,37 +464,33 @@ export function AdminDispositivos() {
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-widest text-gray-500">
+                    <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                       Tipo de acceso
                     </label>
                     <select
                       value={formularioEdicion.tipo}
                       onChange={(e) => actualizarCampo('tipo', e.target.value)}
-                      className="w-full rounded-xl border border-white/5 bg-black/20 px-3 py-2.5 text-sm text-white shadow-inner transition focus:border-cyan-400 focus:bg-white/10 focus:outline-none"
+                      className="apple-glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm"
                     >
-                      <option value="kiosco" className="bg-slate-900 text-white">
-                        Kiosco (Reloj Checador)
-                      </option>
-                      <option value="administracion" className="bg-slate-900 text-white">
-                        Administración
-                      </option>
+                      <option value="kiosco">Kiosco (Reloj Checador)</option>
+                      <option value="administracion">Administración</option>
                     </select>
                   </div>
                 </div>
 
-                <div className="flex gap-3 border-t border-white/10 px-5 pb-5 pt-4 sm:px-7 sm:pb-6">
+                <div className="flex gap-3 border-t border-[#F3FAFA]/16 px-5 pb-5 pt-4 sm:px-7 sm:pb-6">
                   <button
                     type="button"
                     onClick={cerrarModalEdicion}
                     disabled={guardandoEdicion}
-                    className="flex-1 rounded-xl border border-white/10 bg-white/5 py-2.5 text-sm font-medium text-gray-300 transition hover:bg-white/10 disabled:opacity-50"
+                    className="apple-glass-pill flex-1 rounded-full py-2.5 text-sm font-medium text-[#F3FAFA] disabled:opacity-50"
                   >
                     Cancelar
                   </button>
                   <button
                     type="submit"
                     disabled={guardandoEdicion}
-                    className="flex-1 rounded-xl bg-cyan-600 py-2.5 text-sm font-medium text-white shadow-lg shadow-cyan-900/20 transition hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="apple-glass-primary flex-1 rounded-full py-2.5 text-sm font-semibold text-[#F3FAFA] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {guardandoEdicion ? 'Guardando...' : 'Guardar cambios'}
                   </button>

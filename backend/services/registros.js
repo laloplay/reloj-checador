@@ -5,59 +5,6 @@ require('dayjs/locale/es');
 dayjs.extend(isBetween);
 dayjs.locale('es');
 
-const evaluarDiasParaBono = (diasLista, participaBono = true) => {
-  if (!participaBono) {
-    return { valido: false, invalidoConfirmado: true, diasEvaluables: 0 };
-  }
-
-  const diasEvaluables = diasLista.filter((dia) => {
-    if (dia.es_futuro) return false;
-    const esSoloNoLaborable =
-      dia.condiciones.every((condicion) =>
-        ['descanso', 'festivo', 'cumpleanos', 'previo_ingreso'].includes(condicion.tipo)
-      ) && !dia.hora_entrada;
-    return !esSoloNoLaborable;
-  });
-
-  if (diasEvaluables.length === 0) {
-    return { valido: false, invalidoConfirmado: false, diasEvaluables: 0 };
-  }
-
-  // Si en un solo día laborable tuvo falta, retardo, permiso, vacaciones o llegó fuera del tiempo de bono (!dia.tiene_bono), el bono queda inválido
-  const invalidaBono = diasEvaluables.some(
-    (dia) =>
-      !dia.tiene_bono ||
-      dia.condiciones.some((condicion) =>
-        ['retardo', 'falta', 'permiso', 'vacaciones'].includes(condicion.tipo)
-      )
-  );
-
-  return {
-    valido: !invalidaBono,
-    invalidoConfirmado: invalidaBono,
-    diasEvaluables: diasEvaluables.length,
-  };
-};
-
-const calcularBonoQuincena = (diasQuincena, participaBono = true) => {
-  const evaluacion = evaluarDiasParaBono(diasQuincena, participaBono);
-
-  // Si ya falló un día en la quincena, el bono queda inválido de inmediato aunque falten días futuros
-  if (evaluacion.invalidoConfirmado) {
-    return false;
-  }
-
-  if (diasQuincena.some((dia) => dia.es_futuro)) {
-    return null;
-  }
-
-  if (evaluacion.diasEvaluables === 0) {
-    return null;
-  }
-
-  return evaluacion.valido;
-};
-
 async function construirDiasEmpleado(empleadoId, diasDescanso, fechaInicio, fechaFin, pool) {
   const convertirFechaCalendario = (fecha) => {
     const fechaTexto = fecha instanceof Date
@@ -70,11 +17,7 @@ async function construirDiasEmpleado(empleadoId, diasDescanso, fechaInicio, fech
 
   const [empleadoRes, festivosRes, ausenciasRes, checadasRes] = await Promise.all([
     pool.query(
-      `SELECT e.nombre_completo, e.fecha_nacimiento, e.aplica_bono,
-              t.bono_activo AS turno_bono_activo, t.minutos_bono AS turno_minutos_bono
-       FROM empleados e
-       LEFT JOIN turnos t ON e.turno_id = t.id
-       WHERE e.id = $1`,
+      'SELECT nombre_completo, fecha_nacimiento FROM empleados WHERE id = $1',
       [empleadoId]
     ),
     pool.query(
@@ -90,7 +33,7 @@ async function construirDiasEmpleado(empleadoId, diasDescanso, fechaInicio, fech
       [empleadoId, inicio.format('YYYY-MM-DD'), fin.format('YYYY-MM-DD')]
     ),
     pool.query(
-      `SELECT timestamp, tipo, es_retardo, tiene_bono
+      `SELECT timestamp, tipo, es_retardo
        FROM checadas
        WHERE empleado_id = $1
          AND timestamp BETWEEN $2 AND $3
@@ -124,7 +67,6 @@ async function construirDiasEmpleado(empleadoId, diasDescanso, fechaInicio, fech
   let totalEntradas = 0;
   let totalSalidas = 0;
   let totalRetardos = 0;
-  let totalBonos = 0;
   let totalFaltas = 0;
   let diasLaborables = 0;
   const ahora = dayjs();
@@ -141,7 +83,6 @@ async function construirDiasEmpleado(empleadoId, diasDescanso, fechaInicio, fech
       hora_entrada: null,
       hora_salida: null,
       es_retardo: false,
-      tiene_bono: false,
       condiciones: [],
       asistencia_en_dia_no_laborable: false,
     };
@@ -161,7 +102,6 @@ async function construirDiasEmpleado(empleadoId, diasDescanso, fechaInicio, fech
       const primeraEntrada = checadasDelDia.entradas[0];
       diaData.hora_entrada = dayjs(primeraEntrada.timestamp).format('HH:mm');
       diaData.es_retardo = primeraEntrada.es_retardo;
-      diaData.tiene_bono = primeraEntrada.tiene_bono;
       totalEntradas++;
 
       if (primeraEntrada.es_retardo) {
@@ -170,7 +110,6 @@ async function construirDiasEmpleado(empleadoId, diasDescanso, fechaInicio, fech
       } else {
         diaData.condiciones.push({ tipo: 'puntual', label: 'Puntual' });
       }
-      if (primeraEntrada.tiene_bono) totalBonos++;
 
       if (checadasDelDia.salidas.length > 0) {
         const ultimaSalida = checadasDelDia.salidas[checadasDelDia.salidas.length - 1];
@@ -238,28 +177,16 @@ async function construirDiasEmpleado(empleadoId, diasDescanso, fechaInicio, fech
     dias.push(diaData);
   }
 
-  const diasPrimeraQuincena = dias.filter((dia) => dia.dia_num <= 15);
-  const diasSegundaQuincena = dias.filter((dia) => dia.dia_num > 15);
-
-  const participaBono =
-    empleado.aplica_bono !== false && empleado.turno_bono_activo !== false;
-  const evaluacionPeriodo = evaluarDiasParaBono(dias, participaBono);
-
   return {
     dias,
     estadisticas: {
       total_entradas: totalEntradas,
       total_salidas: totalSalidas,
       total_retardos: totalRetardos,
-      total_bonos: totalBonos,
       total_faltas: totalFaltas,
       dias_laborables: diasLaborables,
-      participa_bono: participaBono,
-      bono_valido: evaluacionPeriodo.valido,
     },
-    bono_primera_quincena: calcularBonoQuincena(diasPrimeraQuincena, participaBono),
-    bono_segunda_quincena: calcularBonoQuincena(diasSegundaQuincena, participaBono),
   };
 }
 
-module.exports = { construirDiasEmpleado, evaluarDiasParaBono };
+module.exports = { construirDiasEmpleado };

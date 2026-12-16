@@ -159,123 +159,158 @@ export function AdminAusencias() {
 
   if (cargando) {
     return (
-      <div className="relative min-h-screen overflow-hidden bg-slate-950 text-white flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
-          <p className="text-gray-400 tracking-wide">Cargando ausencias...</p>
+      <div className="flex min-h-[60vh] items-center justify-center px-4 text-[#F3FAFA]">
+        <div className="apple-glass-panel rounded-3xl px-8 py-8 text-center">
+          <div className="mx-auto mb-4 h-11 w-11 animate-spin rounded-full border-2 border-[#F3FAFA]/25 border-t-[#85CED1]" />
+          <p className="text-sm tracking-wide text-[#F3FAFA]/85">Cargando ausencias...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-slate-950 text-white">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.14),transparent_32%),radial-gradient(circle_at_top_right,rgba(59,130,246,0.18),transparent_30%),radial-gradient(circle_at_bottom,rgba(15,23,42,0.96),rgba(2,6,23,1))]" />
-      <div className="absolute inset-0 opacity-[0.03] bg-[linear-gradient(rgba(255,255,255,0.9)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.9)_1px,transparent_1px)] bg-size-[36px_36px]" />
+    <div className="relative min-h-full text-[#F3FAFA]">
       <div className="relative mx-auto flex max-w-7xl flex-col gap-6 px-4 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
-        <div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-                <h1 className="mt-3 text-3xl font-medium tracking-tight text-white sm:text-4xl">Ausencias</h1>
-            </div>
-            <button
-                onClick={abrirModalCrear}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-600 px-4 py-3 text-sm font-medium text-white shadow-lg shadow-cyan-950/30 transition hover:bg-cyan-500 active:scale-[0.99] sm:w-auto"
-            >
-                <Plus size={18} />
-                Nueva ausencia
-            </button>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#F3FAFA] drop-shadow-[0_2px_10px_rgba(14,58,66,0.28)] sm:text-4xl">
+              Ausencias
+            </h1>
+          </div>
+          <button
+            onClick={abrirModalCrear}
+            className="apple-glass-primary inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-[#F3FAFA] sm:w-auto"
+          >
+            <Plus size={18} />
+            Nueva ausencia
+          </button>
         </div>
 
-        <div className="rounded-3xl border border-white/10 bg-white/5 p-5 shadow-[0_18px_60px_rgba(0,0,0,0.2)] backdrop-blur-xl sm:p-6 mb-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-end">
+        <div className="apple-glass-panel rounded-3xl p-5 sm:p-6">
+          <div className="grid grid-cols-1 items-end gap-5 md:grid-cols-2">
             <div>
-              <label className="block text-[11px] uppercase tracking-widest text-gray-500 font-medium mb-1.5">Filtrar por empleado</label>
+              <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
+                Filtrar por empleado
+              </label>
               <select
                 value={empleadoFiltro}
                 onChange={(e) => setEmpleadoFiltro(e.target.value)}
-                className="w-full px-3 py-2.5 bg-black/20 border border-white/5 rounded-xl text-white text-sm focus:outline-none focus:border-cyan-400 focus:bg-white/10 shadow-inner transition"
+                className="apple-glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm"
               >
                 <option value="">Todos los empleados</option>
                 {empleados.map((empleado) => (
-                  <option key={empleado.id} value={empleado.id}>{empleado.nombre_completo}</option>
+                  <option key={empleado.id} value={empleado.id}>
+                    {empleado.nombre_completo}
+                  </option>
                 ))}
               </select>
             </div>
-            <div className="text-sm text-gray-400">
-              <span className="inline-flex items-center gap-2"><UserRound size={16} /> {empleadoSeleccionado ? empleadoSeleccionado.nombre_completo : 'Vista general'}</span>
+            <div className="flex items-center md:justify-end">
+              <span className="apple-glass-pill inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm text-[#F3FAFA]">
+                <UserRound size={16} className="text-[#85CED1]" />
+                {empleadoSeleccionado ? empleadoSeleccionado.nombre_completo : 'Vista general'}
+              </span>
             </div>
           </div>
         </div>
 
-        <div className="rounded-3xl border border-white/10 bg-white/5 p-5 shadow-[0_18px_60px_rgba(0,0,0,0.2)] backdrop-blur-xl sm:p-6 mb-6">
-          <div className="flex items-center justify-between mb-6 gap-4 flex-wrap">
+        <div className="apple-glass-panel overflow-hidden rounded-3xl">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#F3FAFA]/16 px-5 py-5 sm:px-6">
             <div>
-              <h2 className="text-2xl font-light text-white tracking-wide">Listado</h2>
-              <p className="text-gray-400 text-sm mt-1">Registro de ausencias y su aprobación</p>
+              <h2 className="text-xl font-semibold tracking-tight text-[#F3FAFA]">Listado</h2>
+              <p className="mt-0.5 text-sm text-[#F3FAFA]/75">Registro de ausencias y su aprobación</p>
             </div>
-            {cargandoConsulta && <p className="text-gray-400 text-sm">Actualizando...</p>}
+            {cargandoConsulta && (
+              <p className="text-xs font-medium text-[#85CED1]">Actualizando...</p>
+            )}
           </div>
 
           <div className="overflow-x-auto">
             {ausencias.length === 0 ? (
-              <div className="text-center py-12 text-gray-400">No hay ausencias registradas.</div>
+              <div className="px-6 py-16 text-center">
+                <CalendarDays className="mx-auto mb-3 text-[#F3FAFA]/55" size={32} />
+                <p className="font-medium text-[#F3FAFA]">No hay ausencias registradas.</p>
+              </div>
             ) : (
-              <table className="w-full border-collapse">
+              <table className="w-full min-w-200 border-collapse">
                 <thead>
-                  <tr className="border-b border-white/10">
-                    <th className="text-left py-3 px-4 text-gray-300 font-medium text-sm uppercase tracking-widest">Empleado</th>
-                    <th className="text-left py-3 px-4 text-gray-300 font-medium text-sm uppercase tracking-widest">Tipo</th>
-                    <th className="text-left py-3 px-4 text-gray-300 font-medium text-sm uppercase tracking-widest">Fechas</th>
-                    <th className="text-left py-3 px-4 text-gray-300 font-medium text-sm uppercase tracking-widest">Motivo</th>
-                    <th className="text-left py-3 px-4 text-gray-300 font-medium text-sm uppercase tracking-widest">Estado</th>
-                    <th className="text-center py-3 px-4 text-gray-300 font-medium text-sm uppercase tracking-widest">Acciones</th>
+                  <tr className="border-b border-[#F3FAFA]/18 bg-[#0E3A42]/18">
+                    <th className="px-5 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
+                      Empleado
+                    </th>
+                    <th className="px-4 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
+                      Tipo
+                    </th>
+                    <th className="px-4 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
+                      Fechas
+                    </th>
+                    <th className="px-4 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
+                      Motivo
+                    </th>
+                    <th className="px-4 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
+                      Estado
+                    </th>
+                    <th className="px-5 py-4 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
+                      Acciones
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {ausencias.map((ausencia) => (
-                    <tr key={ausencia.id} className="border-b border-white/10 hover:bg-cyan-500/5 transition">
-                      <td className="py-4 px-4 text-white font-medium">{ausencia.empleado_nombre_completo || 'Sin empleado'}</td>
-                      <td className="py-4 px-4">
-                        <span className={`inline-block px-3 py-1 rounded-full text-sm font-medium border ${ausencia.tipo === 'vacaciones'
-                          ? 'bg-blue-900/30 text-blue-400 border-blue-600/30'
-                          : ausencia.tipo === 'permiso'
-                            ? 'bg-amber-900/30 text-amber-400 border-amber-600/30'
-                            : 'bg-green-900/30 text-green-400 border-green-600/30'
-                        }`}>
+                    <tr
+                      key={ausencia.id}
+                      className="border-b border-[#F3FAFA]/12 transition hover:bg-[#F3FAFA]/8"
+                    >
+                      <td className="px-5 py-4 font-medium text-[#F3FAFA]">
+                        {ausencia.empleado_nombre_completo || 'Sin empleado'}
+                      </td>
+                      <td className="px-4 py-4">
+                        <span
+                          className={`inline-block rounded-full border px-3 py-1 text-xs font-medium ${
+                            ausencia.tipo === 'vacaciones'
+                              ? 'border-[#85CED1]/45 bg-[#17717F]/38 text-[#F3FAFA]'
+                              : ausencia.tipo === 'permiso'
+                                ? 'border-amber-200/35 bg-amber-500/24 text-amber-100'
+                                : 'border-emerald-200/35 bg-emerald-500/22 text-emerald-100'
+                          }`}
+                        >
                           {TIPOS.find((tipo) => tipo.value === ausencia.tipo)?.label || ausencia.tipo}
                         </span>
                       </td>
-                      <td className="py-4 px-4 text-gray-300 text-sm whitespace-nowrap">
+                      <td className="whitespace-nowrap px-4 py-4 text-sm text-[#F3FAFA]/90">
                         {formatDate(ausencia.fecha_inicio)} - {formatDate(ausencia.fecha_fin)}
                       </td>
-                      <td className="py-4 px-4 text-gray-400 text-sm max-w-xs">
+                      <td className="max-w-xs px-4 py-4 text-sm text-[#F3FAFA]/75">
                         {ausencia.motivo || 'Sin motivo'}
                       </td>
-                      <td className="py-4 px-4">
+                      <td className="px-4 py-4">
                         <button
                           onClick={() => aprobarAusencia(ausencia)}
-                          className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium border transition ${ausencia.aprobado
-                            ? 'bg-green-900/30 text-green-400 border-green-600/30'
-                            : 'bg-gray-900/30 text-gray-400 border-gray-600/30'
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition ${
+                            ausencia.aprobado
+                              ? 'border-emerald-200/35 bg-emerald-500/24 text-emerald-100 hover:bg-emerald-500/34'
+                              : 'border-[#F3FAFA]/25 bg-[#0E3A42]/28 text-[#F3FAFA]/85 hover:bg-[#0E3A42]/40'
                           }`}
                         >
-                          <CheckCircle2 size={16} />
+                          <CheckCircle2 size={15} />
                           {ausencia.aprobado ? 'Aprobada' : 'Pendiente'}
                         </button>
                       </td>
-                      <td className="py-4 px-4">
-                        <div className="flex gap-2 justify-center">
+                      <td className="px-5 py-4">
+                        <div className="flex justify-center gap-2">
                           <button
                             onClick={() => abrirModalEditar(ausencia)}
-                            className="inline-flex items-center gap-1 px-3 py-2 bg-cyan-500/10 text-cyan-300 border border-cyan-400/20 rounded-xl hover:bg-cyan-500/20 transition text-sm"
+                            title="Editar ausencia"
+                            className="apple-glass-pill inline-flex h-9 w-9 items-center justify-center rounded-full text-[#F3FAFA]"
                           >
-                            <Edit size={16} />
+                            <Edit size={15} />
                           </button>
                           <button
                             onClick={() => eliminarAusencia(ausencia.id)}
-                            className="inline-flex items-center gap-1 px-3 py-2 bg-red-900/30 text-red-400 border border-red-600/30 rounded-xl hover:bg-red-900/50 transition text-sm"
+                            title="Eliminar ausencia"
+                            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-rose-200/35 bg-rose-500/24 text-rose-50 transition hover:bg-rose-500/35"
                           >
-                            <X size={16} />
+                            <X size={15} />
                           </button>
                         </div>
                       </td>
@@ -289,110 +324,130 @@ export function AdminAusencias() {
       </div>
 
       {modalAbierto && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-md sm:p-4">
-          <div className="rounded-3xl border border-white/10 bg-white/5 p-5 shadow-[0_18px_60px_rgba(0,0,0,0.2)] backdrop-blur-xl sm:p-6 mb-6 max-w-lg w-full">
-            <div className="flex items-center justify-between border-b border-white/10 px-5 pb-4 pt-5 sm:px-7 sm:pb-5 sm:pt-6">
-            <div>
-                <h2 className="text-lg font-light text-gray-100 tracking-wide m-0">
-                    {ausenciaEditando ? 'Editar ausencia' : 'Nueva ausencia'}
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E3A42]/45 p-3 backdrop-blur-md sm:p-4"
+          onClick={() => setModalAbierto(false)}
+        >
+          <div
+            className="apple-glass-sheet flex max-h-[calc(100dvh-1.5rem)] w-full max-w-lg flex-col overflow-hidden rounded-[2rem]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-[#F3FAFA]/16 px-5 pb-4 pt-5 sm:px-7 sm:pb-5 sm:pt-6">
+              <div>
+                <h2 className="m-0 text-lg font-semibold tracking-tight text-[#F3FAFA]">
+                  {ausenciaEditando ? 'Editar ausencia' : 'Nueva ausencia'}
                 </h2>
-            </div>
-            <button
-                onClick={() => setModalAbierto(false)}
-                className="w-8 h-8 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 text-gray-400 hover:text-gray-200 hover:bg-white/10 transition"
-            >
-                <X size={16} />
-            </button>
-        </div>
-
-            <form onSubmit={guardarAusencia} className="flex flex-col max-h-[calc(100dvh-10rem)]">
-          <div className="flex flex-col gap-4 px-5 py-5 sm:px-7 overflow-y-auto">
-              <div>
-                <label className="block text-[11px] uppercase tracking-widest text-gray-500 font-medium mb-1.5">Empleado</label>
-                <select
-                  value={formData.empleado_id}
-                  onChange={(e) => setFormData({ ...formData, empleado_id: e.target.value })}
-                  className="w-full px-3 py-2.5 bg-black/20 border border-white/5 rounded-xl text-white text-sm focus:outline-none focus:border-cyan-400 focus:bg-white/10 shadow-inner transition"
-                >
-                  <option value="">Selecciona un empleado</option>
-                  {empleados.map((empleado) => (
-                    <option key={empleado.id} value={empleado.id}>{empleado.nombre_completo}</option>
-                  ))}
-                </select>
               </div>
-
-              <div>
-                <label className="block text-[11px] uppercase tracking-widest text-gray-500 font-medium mb-1.5">Tipo</label>
-                <select
-                  value={formData.tipo}
-                  onChange={(e) => setFormData({ ...formData, tipo: e.target.value })}
-                  className="w-full px-3 py-2.5 bg-black/20 border border-white/5 rounded-xl text-white text-sm focus:outline-none focus:border-cyan-400 focus:bg-white/10 shadow-inner transition"
-                >
-                  {TIPOS.map((tipo) => (
-                    <option key={tipo.value} value={tipo.value}>{tipo.label}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-[11px] uppercase tracking-widest text-gray-500 font-medium mb-1.5">Fecha inicio</label>
-                  <input
-                    type="date"
-                    value={formData.fecha_inicio}
-                    onChange={(e) => setFormData({ ...formData, fecha_inicio: e.target.value })}
-                    className="w-full px-3 py-2.5 bg-black/20 border border-white/5 rounded-xl text-white text-sm focus:outline-none focus:border-cyan-400 focus:bg-white/10 shadow-inner transition"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] uppercase tracking-widest text-gray-500 font-medium mb-1.5">Fecha fin</label>
-                  <input
-                    type="date"
-                    value={formData.fecha_fin}
-                    onChange={(e) => setFormData({ ...formData, fecha_fin: e.target.value })}
-                    className="w-full px-3 py-2.5 bg-black/20 border border-white/5 rounded-xl text-white text-sm focus:outline-none focus:border-cyan-400 focus:bg-white/10 shadow-inner transition"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-[11px] uppercase tracking-widest text-gray-500 font-medium mb-1.5">Motivo</label>
-                <textarea
-                  value={formData.motivo}
-                  onChange={(e) => setFormData({ ...formData, motivo: e.target.value })}
-                  rows="4"
-                  className="w-full px-3 py-2.5 bg-black/20 border border-white/5 rounded-xl text-white text-sm focus:outline-none focus:border-cyan-400 focus:bg-white/10 shadow-inner transition"
-                />
-              </div>
-
-              <label className="flex items-center gap-3 px-3 py-2.5 bg-black/20 border border-white/5 rounded-xl shadow-inner cursor-pointer hover:border-cyan-400/30 transition">
-                <input
-                  type="checkbox"
-                  checked={formData.aprobado}
-                  onChange={(e) => setFormData({ ...formData, aprobado: e.target.checked })}
-                  className="w-4 h-4 accent-blue-600"
-                />
-                <span className="text-sm text-gray-300">Aprobada</span>
-              </label>
-
-                        </div>
-          <div className="flex gap-3 border-t border-white/10 px-5 pb-5 pt-4 sm:px-7 sm:pb-6">
-            <button
+              <button
                 type="button"
                 onClick={() => setModalAbierto(false)}
-                className="flex-1 py-2.5 bg-white/5 border border-white/10 rounded-xl text-gray-300 text-sm font-medium hover:bg-white/10 transition"
-            >
-                Cancelar
-            </button>
-            <button
-                type="submit"
-                disabled={guardando}
-                className="flex-1 py-2.5 bg-cyan-600 text-white text-sm font-medium rounded-xl hover:bg-cyan-500 shadow-lg shadow-cyan-900/20 disabled:opacity-50 disabled:cursor-not-allowed transition"
-            >
-                {guardando ? 'Guardando...' : 'Guardar'}
-            </button>
-          </div>
-        </form>
+                className="apple-glass-pill flex h-8 w-8 items-center justify-center rounded-full text-[#F3FAFA]"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <form onSubmit={guardarAusencia} className="flex max-h-[calc(100dvh-10rem)] flex-col">
+              <div className="custom-scrollbar flex flex-col gap-4 overflow-y-auto px-5 py-5 sm:px-7">
+                <div>
+                  <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
+                    Empleado
+                  </label>
+                  <select
+                    value={formData.empleado_id}
+                    onChange={(e) => setFormData({ ...formData, empleado_id: e.target.value })}
+                    className="apple-glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm"
+                  >
+                    <option value="">Selecciona un empleado</option>
+                    {empleados.map((empleado) => (
+                      <option key={empleado.id} value={empleado.id}>
+                        {empleado.nombre_completo}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
+                    Tipo
+                  </label>
+                  <select
+                    value={formData.tipo}
+                    onChange={(e) => setFormData({ ...formData, tipo: e.target.value })}
+                    className="apple-glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm"
+                  >
+                    {TIPOS.map((tipo) => (
+                      <option key={tipo.value} value={tipo.value}>
+                        {tipo.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <div>
+                    <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
+                      Fecha inicio
+                    </label>
+                    <input
+                      type="date"
+                      value={formData.fecha_inicio}
+                      onChange={(e) => setFormData({ ...formData, fecha_inicio: e.target.value })}
+                      className="apple-glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
+                      Fecha fin
+                    </label>
+                    <input
+                      type="date"
+                      value={formData.fecha_fin}
+                      onChange={(e) => setFormData({ ...formData, fecha_fin: e.target.value })}
+                      className="apple-glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
+                    Motivo
+                  </label>
+                  <textarea
+                    value={formData.motivo}
+                    onChange={(e) => setFormData({ ...formData, motivo: e.target.value })}
+                    rows="4"
+                    className="apple-glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm"
+                  />
+                </div>
+
+                <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-[#F3FAFA]/18 bg-[#0E3A42]/24 px-3.5 py-2.5 transition hover:border-[#85CED1]/50">
+                  <input
+                    type="checkbox"
+                    checked={formData.aprobado}
+                    onChange={(e) => setFormData({ ...formData, aprobado: e.target.checked })}
+                    className="h-4 w-4 accent-[#85CED1]"
+                  />
+                  <span className="text-sm font-medium text-[#F3FAFA]">Aprobada</span>
+                </label>
+              </div>
+              <div className="flex gap-3 border-t border-[#F3FAFA]/16 px-5 pb-5 pt-4 sm:px-7 sm:pb-6">
+                <button
+                  type="button"
+                  onClick={() => setModalAbierto(false)}
+                  className="apple-glass-pill flex-1 rounded-full py-2.5 text-sm font-medium text-[#F3FAFA]"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={guardando}
+                  className="apple-glass-primary flex-1 rounded-full py-2.5 text-sm font-semibold text-[#F3FAFA] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {guardando ? 'Guardando...' : 'Guardar'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

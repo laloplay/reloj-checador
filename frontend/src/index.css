@@ -1,5 +1,354 @@
 @import "tailwindcss";
 
+@layer components {
+	/* === Apple-style Liquid Glass · Aqua Splash (PANTONE 14-4812) ===
+	   Paleta oficial: Aqua Splash #85CED1 · Marea #17717F · Profundo #0E3A42 · Espuma #F3FAFA */
+	.apple-aqua-bg {
+		background-color: #134C56;
+		background-image:
+			radial-gradient(ellipse 68% 58% at 14% 12%, rgba(243, 250, 250, 0.42) 0%, rgba(133, 206, 209, 0.58) 38%, transparent 72%),
+			radial-gradient(ellipse 62% 54% at 84% 18%, rgba(133, 206, 209, 0.68) 0%, rgba(23, 113, 127, 0.34) 50%, transparent 78%),
+			radial-gradient(ellipse 70% 60% at 78% 88%, rgba(14, 58, 66, 0.92) 0%, rgba(23, 113, 127, 0.55) 48%, transparent 80%),
+			radial-gradient(ellipse 60% 55% at 18% 86%, rgba(23, 113, 127, 0.78) 0%, rgba(14, 58, 66, 0.85) 68%, transparent 90%),
+			linear-gradient(145deg, #2B8490 0%, #17717F 44%, #114F5A 74%, #0E3A42 100%);
+	}
+
+	/* Superficie principal Apple Liquid Glass (lente óptico claro con borde Fresnel 45°) */
+	.apple-glass-panel {
+		position: relative;
+		background: linear-gradient(
+			145deg,
+			rgba(243, 250, 250, 0.22) 0%,
+			rgba(133, 206, 209, 0.11) 48%,
+			rgba(14, 58, 66, 0.16) 100%
+		);
+		backdrop-filter: blur(20px) saturate(145%);
+		-webkit-backdrop-filter: blur(20px) saturate(145%);
+		box-shadow:
+			inset 0 1px 1px rgba(255, 255, 255, 0.52),
+			inset 0 -1px 2px rgba(14, 58, 66, 0.24),
+			0 24px 60px rgba(8, 34, 39, 0.34),
+			0 4px 16px rgba(8, 34, 39, 0.18);
+	}
+
+	.apple-glass-panel::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		padding: 1.25px;
+		background: linear-gradient(
+			138deg,
+			rgba(255, 255, 255, 0.82) 0%,
+			rgba(255, 255, 255, 0.22) 26%,
+			rgba(133, 206, 209, 0.10) 54%,
+			rgba(255, 255, 255, 0.42) 100%
+		);
+		-webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+		-webkit-mask-composite: xor;
+		mask-composite: exclude;
+		pointer-events: none;
+	}
+
+	/* Cápsula Apple Liquid Glass (estilo botones flotantes iOS/macOS) */
+	.apple-glass-pill {
+		position: relative;
+		background: linear-gradient(
+			160deg,
+			rgba(255, 255, 255, 0.22) 0%,
+			rgba(243, 250, 250, 0.10) 52%,
+			rgba(14, 58, 66, 0.14) 100%
+		);
+		backdrop-filter: blur(16px) saturate(145%);
+		-webkit-backdrop-filter: blur(16px) saturate(145%);
+		box-shadow:
+			inset 0 1px 1px rgba(255, 255, 255, 0.62),
+			inset 0 -1px 2px rgba(14, 58, 66, 0.22),
+			0 10px 26px rgba(8, 34, 39, 0.22),
+			0 2px 6px rgba(8, 34, 39, 0.12);
+	}
+
+	.apple-glass-pill::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		padding: 1px;
+		background: linear-gradient(
+			140deg,
+			rgba(255, 255, 255, 0.88) 0%,
+			rgba(255, 255, 255, 0.24) 30%,
+			rgba(133, 206, 209, 0.12) 60%,
+			rgba(255, 255, 255, 0.52) 100%
+		);
+		-webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+		-webkit-mask-composite: xor;
+		mask-composite: exclude;
+		pointer-events: none;
+	}
+
+	.apple-glass-pill:hover {
+		background: linear-gradient(
+			160deg,
+			rgba(255, 255, 255, 0.32) 0%,
+			rgba(243, 250, 250, 0.18) 52%,
+			rgba(133, 206, 209, 0.20) 100%
+		);
+		box-shadow:
+			inset 0 1px 1.5px rgba(255, 255, 255, 0.78),
+			inset 0 -1px 2px rgba(14, 58, 66, 0.18),
+			0 14px 30px rgba(8, 34, 39, 0.26);
+	}
+
+	/* Cápsula primaria Aqua Splash Liquid Glass (acción principal) */
+	.apple-glass-primary {
+		position: relative;
+		background: linear-gradient(
+			155deg,
+			rgba(133, 206, 209, 0.56) 0%,
+			rgba(23, 113, 127, 0.62) 56%,
+			rgba(14, 58, 66, 0.68) 100%
+		);
+		backdrop-filter: blur(18px) saturate(150%);
+		-webkit-backdrop-filter: blur(18px) saturate(150%);
+		box-shadow:
+			inset 0 1px 1.5px rgba(255, 255, 255, 0.75),
+			inset 0 -2px 4px rgba(14, 58, 66, 0.34),
+			0 14px 32px rgba(8, 34, 39, 0.30),
+			0 0 22px rgba(133, 206, 209, 0.22);
+	}
+
+	.apple-glass-primary::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		padding: 1.2px;
+		background: linear-gradient(
+			140deg,
+			rgba(255, 255, 255, 0.92) 0%,
+			rgba(133, 206, 209, 0.45) 35%,
+			rgba(255, 255, 255, 0.14) 65%,
+			rgba(255, 255, 255, 0.58) 100%
+		);
+		-webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+		-webkit-mask-composite: xor;
+		mask-composite: exclude;
+		pointer-events: none;
+	}
+
+	.apple-glass-primary:hover {
+		background: linear-gradient(
+			155deg,
+			rgba(133, 206, 209, 0.70) 0%,
+			rgba(23, 113, 127, 0.72) 56%,
+			rgba(14, 58, 66, 0.72) 100%
+		);
+		box-shadow:
+			inset 0 1px 2px rgba(255, 255, 255, 0.88),
+			inset 0 -2px 4px rgba(14, 58, 66, 0.30),
+			0 16px 36px rgba(8, 34, 39, 0.34),
+			0 0 28px rgba(133, 206, 209, 0.30);
+	}
+
+	/* Modal / Panel lateral con un poco más de cuerpo para lectura cómoda */
+	.apple-glass-sheet {
+		position: relative;
+		background: linear-gradient(
+			155deg,
+			rgba(14, 58, 66, 0.74) 0%,
+			rgba(23, 113, 127, 0.62) 52%,
+			rgba(14, 58, 66, 0.80) 100%
+		);
+		backdrop-filter: blur(28px) saturate(150%);
+		-webkit-backdrop-filter: blur(28px) saturate(150%);
+		box-shadow:
+			inset 0 1px 1px rgba(255, 255, 255, 0.42),
+			0 28px 70px rgba(5, 22, 26, 0.48);
+	}
+
+	.apple-glass-sheet::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		padding: 1px;
+		background: linear-gradient(
+			140deg,
+			rgba(255, 255, 255, 0.65) 0%,
+			rgba(133, 206, 209, 0.25) 45%,
+			rgba(255, 255, 255, 0.35) 100%
+		);
+		-webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+		-webkit-mask-composite: xor;
+		mask-composite: exclude;
+		pointer-events: none;
+	}
+
+	/* Sidebar responsive: sheet profundo en móvil, panel flotante Apple en escritorio */
+	.apple-glass-sidebar {
+		position: relative;
+		background: linear-gradient(
+			155deg,
+			rgba(14, 58, 66, 0.84) 0%,
+			rgba(23, 113, 127, 0.76) 52%,
+			rgba(14, 58, 66, 0.90) 100%
+		);
+		backdrop-filter: blur(28px) saturate(150%);
+		-webkit-backdrop-filter: blur(28px) saturate(150%);
+		box-shadow:
+			inset 0 1px 1px rgba(255, 255, 255, 0.42),
+			0 28px 70px rgba(5, 22, 26, 0.48);
+	}
+
+	@media (min-width: 768px) {
+		.apple-glass-sidebar {
+			background: linear-gradient(
+				145deg,
+				rgba(243, 250, 250, 0.22) 0%,
+				rgba(133, 206, 209, 0.11) 48%,
+				rgba(14, 58, 66, 0.18) 100%
+			);
+			backdrop-filter: blur(20px) saturate(145%);
+			-webkit-backdrop-filter: blur(20px) saturate(145%);
+			box-shadow:
+				inset 0 1px 1px rgba(255, 255, 255, 0.52),
+				inset 0 -1px 2px rgba(14, 58, 66, 0.24),
+				0 24px 60px rgba(8, 34, 39, 0.34),
+				0 4px 16px rgba(8, 34, 39, 0.18);
+		}
+	}
+
+	.apple-glass-sidebar::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		padding: 1.25px;
+		background: linear-gradient(
+			138deg,
+			rgba(255, 255, 255, 0.78) 0%,
+			rgba(255, 255, 255, 0.22) 26%,
+			rgba(133, 206, 209, 0.10) 54%,
+			rgba(255, 255, 255, 0.42) 100%
+		);
+		-webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+		-webkit-mask-composite: xor;
+		mask-composite: exclude;
+		pointer-events: none;
+	}
+
+	/* Input / Select translúcido estilo Apple Liquid Glass */
+	.apple-glass-input {
+		background: rgba(14, 58, 66, 0.34);
+		border: 1px solid rgba(255, 255, 255, 0.24);
+		color: #F3FAFA;
+		box-shadow: inset 0 1px 2px rgba(8, 34, 39, 0.24);
+		backdrop-filter: blur(12px);
+		-webkit-backdrop-filter: blur(12px);
+	}
+
+	.apple-glass-input::placeholder {
+		color: rgba(243, 250, 250, 0.50);
+	}
+
+	.apple-glass-input:focus {
+		outline: none;
+		border-color: rgba(133, 206, 209, 0.85);
+		background: rgba(14, 58, 66, 0.48);
+		box-shadow:
+			inset 0 1px 2px rgba(8, 34, 39, 0.20),
+			0 0 0 3px rgba(133, 206, 209, 0.20);
+	}
+
+	/* Ajustes globales limpios dentro de la superficie Admin Apple Aqua */
+	.apple-admin-surface .apple-glass-panel {
+		background: linear-gradient(
+			145deg,
+			rgba(20, 88, 99, 0.42) 0%,
+			rgba(14, 58, 66, 0.34) 52%,
+			rgba(10, 44, 50, 0.46) 100%
+		);
+		box-shadow:
+			inset 0 1px 1.25px rgba(255, 255, 255, 0.56),
+			inset 0 -1px 2px rgba(8, 34, 39, 0.32),
+			0 22px 54px rgba(6, 26, 30, 0.36),
+			0 4px 16px rgba(6, 26, 30, 0.22);
+	}
+
+	@media (min-width: 768px) {
+		.apple-admin-surface .apple-glass-sidebar {
+			background: linear-gradient(
+				155deg,
+				rgba(18, 82, 93, 0.48) 0%,
+				rgba(14, 58, 66, 0.38) 52%,
+				rgba(10, 44, 50, 0.50) 100%
+			);
+			box-shadow:
+				inset 0 1px 1.25px rgba(255, 255, 255, 0.54),
+				inset 0 -1px 2px rgba(8, 34, 39, 0.30),
+				0 22px 54px rgba(6, 26, 30, 0.36),
+				0 4px 16px rgba(6, 26, 30, 0.22);
+		}
+	}
+
+	.apple-admin-surface .apple-glass-pill {
+		background: linear-gradient(
+			155deg,
+			rgba(24, 102, 115, 0.46) 0%,
+			rgba(14, 58, 66, 0.42) 56%,
+			rgba(10, 42, 48, 0.52) 100%
+		);
+		box-shadow:
+			inset 0 1px 1.25px rgba(255, 255, 255, 0.62),
+			inset 0 -1px 2px rgba(8, 34, 39, 0.28),
+			0 12px 28px rgba(6, 26, 30, 0.28),
+			0 2px 8px rgba(6, 26, 30, 0.16);
+	}
+
+	.apple-admin-surface .apple-glass-pill:hover {
+		background: linear-gradient(
+			155deg,
+			rgba(133, 206, 209, 0.34) 0%,
+			rgba(23, 113, 127, 0.54) 55%,
+			rgba(14, 58, 66, 0.58) 100%
+		);
+		box-shadow:
+			inset 0 1px 1.5px rgba(255, 255, 255, 0.80),
+			inset 0 -1px 2px rgba(8, 34, 39, 0.22),
+			0 16px 34px rgba(6, 26, 30, 0.34),
+			0 0 20px rgba(133, 206, 209, 0.18);
+	}
+
+	.apple-admin-surface select option {
+		background-color: #0E3A42;
+		color: #F3FAFA;
+	}
+
+	.apple-admin-surface input[type="date"]::-webkit-calendar-picker-indicator,
+	.apple-admin-surface input[type="time"]::-webkit-calendar-picker-indicator {
+		filter: invert(1) opacity(0.85);
+	}
+
+	.custom-scrollbar::-webkit-scrollbar {
+		width: 6px;
+		height: 6px;
+	}
+
+	.custom-scrollbar::-webkit-scrollbar-track {
+		background: transparent;
+	}
+
+	.custom-scrollbar::-webkit-scrollbar-thumb {
+		background: rgba(243, 250, 250, 0.24);
+		border-radius: 9999px;
+	}
+
+	.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+		background: rgba(133, 206, 209, 0.55);
+	}
+}
+
 @media print {
 	body > * { display: none !important; }
 	#registros-print-area { display: block !important; }

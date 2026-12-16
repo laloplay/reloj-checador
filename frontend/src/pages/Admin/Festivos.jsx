@@ -122,170 +122,205 @@ export function AdminFestivos() {
 
   if (cargando) {
     return (
-      <div className="relative min-h-screen overflow-hidden bg-slate-950 text-white flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
-          <p className="text-gray-400 tracking-wide">Cargando días festivos...</p>
+      <div className="flex min-h-[60vh] items-center justify-center px-4 text-[#F3FAFA]">
+        <div className="apple-glass-panel rounded-3xl px-8 py-8 text-center">
+          <div className="mx-auto mb-4 h-11 w-11 animate-spin rounded-full border-2 border-[#F3FAFA]/25 border-t-[#85CED1]" />
+          <p className="text-sm tracking-wide text-[#F3FAFA]/85">Cargando días festivos...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-slate-950 text-white">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.14),transparent_32%),radial-gradient(circle_at_top_right,rgba(59,130,246,0.18),transparent_30%),radial-gradient(circle_at_bottom,rgba(15,23,42,0.96),rgba(2,6,23,1))]" />
-      <div className="absolute inset-0 opacity-[0.03] bg-[linear-gradient(rgba(255,255,255,0.9)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.9)_1px,transparent_1px)] bg-size-[36px_36px]" />
+    <div className="relative min-h-full text-[#F3FAFA]">
       <div className="relative mx-auto flex max-w-7xl flex-col gap-6 px-4 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
-        <div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-                <h1 className="mt-3 text-3xl font-medium tracking-tight text-white sm:text-4xl">Días Festivos</h1>
-            </div>
-            <button
-                onClick={abrirModalCrear}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-600 px-4 py-3 text-sm font-medium text-white shadow-lg shadow-cyan-950/30 transition hover:bg-cyan-500 active:scale-[0.99] sm:w-auto"
-            >
-                <Plus size={18} />
-                Nuevo festivo
-            </button>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#F3FAFA] drop-shadow-[0_2px_10px_rgba(14,58,66,0.28)] sm:text-4xl">
+              Días Festivos
+            </h1>
+          </div>
+          <button
+            onClick={abrirModalCrear}
+            className="apple-glass-primary inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-[#F3FAFA] sm:w-auto"
+          >
+            <Plus size={18} />
+            Nuevo festivo
+          </button>
         </div>
 
         {festivos.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-white/10 bg-white/3 px-6 py-16 text-center">
-            <CalendarDays className="mx-auto mb-4 text-slate-600" size={34} />
-            <p className="font-medium text-slate-300">No hay días festivos registrados</p>
-            <p className="mt-1 text-sm text-slate-500">Agrega un día festivo para comenzar a gestionarlos.</p>
+          <div className="apple-glass-panel rounded-3xl px-6 py-16 text-center">
+            <CalendarDays className="mx-auto mb-4 text-[#F3FAFA]/55" size={34} />
+            <p className="font-medium text-[#F3FAFA]">No hay días festivos registrados</p>
+            <p className="mt-1 text-sm text-[#F3FAFA]/75">
+              Agrega un día festivo para comenzar a gestionarlos.
+            </p>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-3xl border border-white/10 bg-white/4 shadow-[0_20px_60px_rgba(0,0,0,0.18)] backdrop-blur-xl">
+          <div className="apple-glass-panel overflow-hidden rounded-3xl">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-225 border-collapse">
-              <thead>
-                <tr className="border-b border-white/10">
-                  <th className="text-left py-4 px-4 text-gray-300 font-medium text-sm uppercase tracking-widest">Nombre</th>
-                  <th className="text-left py-4 px-4 text-gray-300 font-medium text-sm uppercase tracking-widest">Fecha</th>
-                  <th className="text-left py-4 px-4 text-gray-300 font-medium text-sm uppercase tracking-widest">Aplica todos los años</th>
-                  <th className="text-left py-4 px-4 text-gray-300 font-medium text-sm uppercase tracking-widest">Estado</th>
-                  <th className="text-center py-4 px-4 text-gray-300 font-medium text-sm uppercase tracking-widest">Acciones</th>
-                </tr>
-              </thead>
-              <tbody>
-                {festivos.map((festivo) => (
-                  <tr key={festivo.id} className="border-b border-white/10 hover:bg-cyan-500/5 transition">
-                    <td className="py-4 px-4 text-white font-medium">{festivo.nombre}</td>
-                    <td className="py-4 px-4 text-gray-400 text-sm whitespace-nowrap">
-                      {new Date(festivo.fecha).toLocaleDateString('es-MX', {
-                        day: '2-digit',
-                        month: 'long',
-                        year: 'numeric',
-                      })}
-                    </td>
-                    <td className="py-4 px-4 text-gray-400 text-sm">
-                      {festivo.aplica_todos_los_años ? 'Sí' : 'No'}
-                    </td>
-                    <td className="py-4 px-4">
-                      <button
-                        onClick={() => toggleActivo(festivo)}
-                        className="inline-flex items-center gap-2 text-sm font-medium transition"
-                      >
-                        {festivo.activo ? (
-                          <>
-                            <ToggleRight className="text-green-400" size={22} />
-                            <span className="text-green-400">Activo</span>
-                          </>
-                        ) : (
-                          <>
-                            <ToggleLeft className="text-gray-500" size={22} />
-                            <span className="text-gray-500">Inactivo</span>
-                          </>
-                        )}
-                      </button>
-                    </td>
-                    <td className="py-4 px-4">
-                      <div className="flex gap-2 justify-center">
-                        <button
-                          onClick={() => abrirModalEditar(festivo)}
-                          className="inline-flex items-center gap-1 px-3 py-2 bg-cyan-500/10 text-cyan-300 border border-cyan-400/20 rounded-xl hover:bg-cyan-500/20 transition text-sm"
-                        >
-                          <Edit size={16} />
-                        </button>
-                        {festivo.activo && (
-                          <button
-                            onClick={() => desactivarFestivo(festivo.id)}
-                            className="inline-flex items-center gap-1 px-3 py-2 bg-red-900/30 text-red-400 border border-red-600/30 rounded-xl hover:bg-red-900/50 transition text-sm"
-                          >
-                            <CalendarDays size={16} />
-                          </button>
-                        )}
-                      </div>
-                    </td>
+              <table className="w-full min-w-200 border-collapse">
+                <thead>
+                  <tr className="border-b border-[#F3FAFA]/18 bg-[#0E3A42]/18">
+                    <th className="px-5 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
+                      Nombre
+                    </th>
+                    <th className="px-4 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
+                      Fecha
+                    </th>
+                    <th className="px-4 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
+                      Aplica todos los años
+                    </th>
+                    <th className="px-4 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
+                      Estado
+                    </th>
+                    <th className="px-5 py-4 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
+                      Acciones
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {festivos.map((festivo) => (
+                    <tr
+                      key={festivo.id}
+                      className="border-b border-[#F3FAFA]/12 transition hover:bg-[#F3FAFA]/8"
+                    >
+                      <td className="px-5 py-4 font-medium text-[#F3FAFA]">{festivo.nombre}</td>
+                      <td className="whitespace-nowrap px-4 py-4 text-sm text-[#F3FAFA]/85">
+                        {new Date(festivo.fecha).toLocaleDateString('es-MX', {
+                          day: '2-digit',
+                          month: 'long',
+                          year: 'numeric',
+                        })}
+                      </td>
+                      <td className="px-4 py-4 text-sm text-[#F3FAFA]/80">
+                        {festivo.aplica_todos_los_años ? 'Sí' : 'No'}
+                      </td>
+                      <td className="px-4 py-4">
+                        <button
+                          onClick={() => toggleActivo(festivo)}
+                          className="inline-flex items-center gap-2 text-sm font-medium transition"
+                        >
+                          {festivo.activo ? (
+                            <>
+                              <ToggleRight className="text-emerald-200" size={22} />
+                              <span className="text-emerald-100">Activo</span>
+                            </>
+                          ) : (
+                            <>
+                              <ToggleLeft className="text-[#F3FAFA]/50" size={22} />
+                              <span className="text-[#F3FAFA]/65">Inactivo</span>
+                            </>
+                          )}
+                        </button>
+                      </td>
+                      <td className="px-5 py-4">
+                        <div className="flex justify-center gap-2">
+                          <button
+                            onClick={() => abrirModalEditar(festivo)}
+                            title="Editar festivo"
+                            className="apple-glass-pill inline-flex h-9 w-9 items-center justify-center rounded-full text-[#F3FAFA]"
+                          >
+                            <Edit size={15} />
+                          </button>
+                          {festivo.activo && (
+                            <button
+                              onClick={() => desactivarFestivo(festivo.id)}
+                              title="Desactivar festivo"
+                              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-rose-200/35 bg-rose-500/24 text-rose-50 transition hover:bg-rose-500/35"
+                            >
+                              <CalendarDays size={15} />
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
         )}
       </div>
 
       {modalAbierto && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-md sm:p-4">
-          <div className="max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/[0.02] shadow-[0_24px_80px_rgba(0,0,0,0.5)] backdrop-blur-3xl flex flex-col">
-            <div className="flex items-center justify-between border-b border-white/10 px-5 pb-4 pt-5 sm:px-7 sm:pb-5 sm:pt-6">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E3A42]/45 p-3 backdrop-blur-md sm:p-4"
+          onClick={() => setModalAbierto(false)}
+        >
+          <div
+            className="apple-glass-sheet flex max-h-[calc(100dvh-1.5rem)] w-full max-w-md flex-col overflow-hidden rounded-[2rem]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-[#F3FAFA]/16 px-5 pb-4 pt-5 sm:px-7 sm:pb-5 sm:pt-6">
               <div>
-                  <h2 className="text-lg font-light text-gray-100 tracking-wide m-0">
-                      {festivoEditando ? 'Editar día festivo' : 'Nuevo día festivo'}
-                  </h2>
+                <h2 className="m-0 text-lg font-semibold tracking-tight text-[#F3FAFA]">
+                  {festivoEditando ? 'Editar día festivo' : 'Nuevo día festivo'}
+                </h2>
               </div>
               <button
-                  onClick={() => setModalAbierto(false)}
-                  className="w-8 h-8 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 text-gray-400 hover:text-gray-200 hover:bg-white/10 transition"
+                type="button"
+                onClick={() => setModalAbierto(false)}
+                className="apple-glass-pill flex h-8 w-8 items-center justify-center rounded-full text-[#F3FAFA]"
               >
-                  <X size={16} />
+                <X size={16} />
               </button>
             </div>
 
-            <form onSubmit={guardarFestivo} className="flex flex-col max-h-[calc(100dvh-10rem)]">
-              <div className="flex flex-col gap-4 px-5 py-5 sm:px-7 overflow-y-auto">
+            <form onSubmit={guardarFestivo} className="flex max-h-[calc(100dvh-10rem)] flex-col">
+              <div className="custom-scrollbar flex flex-col gap-4 overflow-y-auto px-5 py-5 sm:px-7">
                 <div>
-                  <label className="block text-[11px] uppercase tracking-widest text-gray-500 font-medium mb-1.5">Nombre</label>
+                  <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
+                    Nombre
+                  </label>
                   <input
                     type="text"
                     value={formData.nombre}
                     onChange={(e) => setFormData({ ...formData, nombre: e.target.value })}
-                    className="w-full px-3 py-2.5 bg-black/20 border border-white/5 rounded-xl text-white text-sm focus:outline-none focus:border-cyan-400 focus:bg-white/10 shadow-inner transition"
+                    className="apple-glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] uppercase tracking-widest text-gray-500 font-medium mb-1.5">Fecha</label>
+                  <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
+                    Fecha
+                  </label>
                   <input
                     type="date"
                     value={formData.fecha}
                     onChange={(e) => setFormData({ ...formData, fecha: e.target.value })}
-                    className="w-full px-3 py-2.5 bg-black/20 border border-white/5 rounded-xl text-white text-sm focus:outline-none focus:border-cyan-400 focus:bg-white/10 shadow-inner transition"
+                    className="apple-glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm"
                   />
                 </div>
 
-                <div className="flex items-center gap-3">
+                <label
+                  htmlFor="aplica_todos_los_años"
+                  className="flex cursor-pointer items-center gap-3 rounded-2xl border border-[#F3FAFA]/18 bg-[#0E3A42]/24 px-3.5 py-2.5 transition hover:border-[#85CED1]/50"
+                >
                   <input
                     id="aplica_todos_los_años"
                     type="checkbox"
                     checked={formData.aplica_todos_los_años}
-                    onChange={(e) => setFormData({ ...formData, aplica_todos_los_años: e.target.checked })}
-                    className="h-4 w-4 rounded accent-cyan-500"
+                    onChange={(e) =>
+                      setFormData({ ...formData, aplica_todos_los_años: e.target.checked })
+                    }
+                    className="h-4 w-4 rounded accent-[#85CED1]"
                   />
-                  <label htmlFor="aplica_todos_los_años" className="text-gray-300 text-sm font-medium">
+                  <span className="text-sm font-medium text-[#F3FAFA]">
                     Aplica todos los años
-                  </label>
-                </div>
+                  </span>
+                </label>
 
                 {festivoEditando && (
                   <div>
-                    <label className="block text-[11px] uppercase tracking-widest text-gray-500 font-medium mb-1.5">Estado</label>
+                    <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
+                      Estado
+                    </label>
                     <select
                       value={formData.activo}
                       onChange={(e) => setFormData({ ...formData, activo: e.target.value === 'true' })}
-                      className="w-full px-3 py-2.5 bg-black/20 border border-white/5 rounded-xl text-white text-sm focus:outline-none focus:border-cyan-400 focus:bg-white/10 shadow-inner transition"
+                      className="apple-glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm"
                     >
                       <option value="true">Activo</option>
                       <option value="false">Inactivo</option>
@@ -294,20 +329,20 @@ export function AdminFestivos() {
                 )}
               </div>
 
-              <div className="flex gap-3 border-t border-white/10 px-5 pb-5 pt-4 sm:px-7 sm:pb-6">
+              <div className="flex gap-3 border-t border-[#F3FAFA]/16 px-5 pb-5 pt-4 sm:px-7 sm:pb-6">
                 <button
-                    type="button"
-                    onClick={() => setModalAbierto(false)}
-                    className="flex-1 py-2.5 bg-white/5 border border-white/10 rounded-xl text-gray-300 text-sm font-medium hover:bg-white/10 transition"
+                  type="button"
+                  onClick={() => setModalAbierto(false)}
+                  className="apple-glass-pill flex-1 rounded-full py-2.5 text-sm font-medium text-[#F3FAFA]"
                 >
-                    Cancelar
+                  Cancelar
                 </button>
                 <button
-                    type="submit"
-                    disabled={guardando}
-                    className="flex-1 py-2.5 bg-cyan-600 text-white text-sm font-medium rounded-xl hover:bg-cyan-500 shadow-lg shadow-cyan-900/20 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                  type="submit"
+                  disabled={guardando}
+                  className="apple-glass-primary flex-1 rounded-full py-2.5 text-sm font-semibold text-[#F3FAFA] disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                    {guardando ? 'Guardando...' : 'Guardar'}
+                  {guardando ? 'Guardando...' : 'Guardar'}
                 </button>
               </div>
             </form>

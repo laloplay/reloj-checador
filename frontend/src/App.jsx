@@ -74,10 +74,17 @@ function App() {
 
               {/* Fallback */}
               <Route path="*" element={
-                <div className="flex h-screen flex-col items-center justify-center bg-slate-950 text-white">
-                  <h1 className="text-4xl font-bold text-rose-500">404</h1>
-                  <p className="mt-2 text-slate-400">Página no encontrada</p>
-                  <a href="/" className="mt-4 text-cyan-400 underline">Volver al inicio</a>
+                <div className="apple-aqua-bg flex h-screen flex-col items-center justify-center px-4 text-[#F3FAFA]">
+                  <div className="apple-glass-panel rounded-4xl px-10 py-9 text-center">
+                    <h1 className="text-5xl font-semibold text-[#F3FAFA]">404</h1>
+                    <p className="mt-2 text-sm text-[#F3FAFA]/80">Página no encontrada</p>
+                    <a
+                      href="/"
+                      className="apple-glass-primary mt-6 inline-flex items-center justify-center rounded-full px-6 py-2.5 text-sm font-semibold text-[#F3FAFA]"
+                    >
+                      Volver al inicio
+                    </a>
+                  </div>
                 </div>
               } />
               </Routes>

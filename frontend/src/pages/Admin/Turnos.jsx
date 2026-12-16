@@ -15,9 +15,8 @@ export function AdminTurnos() {
     nombre: '',
     hora_inicio: '',
     hora_fin: '',
-    minutos_bono: '',
+    minutos_anticipacion: '',
     sucursal_id: '',
-    bono_activo: true,
     activo: true,
   });
   const [guardando, setGuardando] = useState(false);
@@ -44,7 +43,7 @@ export function AdminTurnos() {
 
   const abrirModalCrear = () => {
     setTurnoEditando(null);
-    setFormData({ nombre: '', hora_inicio: '', hora_fin: '', minutos_bono: '', sucursal_id: '', bono_activo: true });
+    setFormData({ nombre: '', hora_inicio: '', hora_fin: '', minutos_anticipacion: '', sucursal_id: '', activo: true });
     setModalAbierto(true);
   };
 
@@ -62,9 +61,11 @@ export function AdminTurnos() {
       nombre: turno.nombre,
       hora_inicio: turno.hora_inicio,
       hora_fin: hora_fin,
-      minutos_bono: turno.minutos_bono,
+      minutos_anticipacion:
+        turno.minutos_anticipacion !== null && turno.minutos_anticipacion !== undefined
+          ? String(turno.minutos_anticipacion)
+          : '',
       sucursal_id: turno.sucursal_id || '',
-      bono_activo: turno.bono_activo !== false,
       activo: turno.activo !== false,
     });
     setModalAbierto(true);
@@ -73,19 +74,39 @@ export function AdminTurnos() {
   const guardarTurno = async (e) => {
     e.preventDefault();
 
-    if (!formData.nombre || !formData.hora_inicio || !formData.hora_fin || formData.minutos_bono === '') {
-      mostrarAlerta('Por favor completa todos los campos', 'warning');
+    if (!formData.nombre || !formData.hora_inicio || !formData.hora_fin) {
+      mostrarAlerta('Por favor completa nombre, hora de inicio y hora de fin', 'warning');
       return;
     }
+
+    const anticipacionTexto = String(formData.minutos_anticipacion ?? '').trim();
+    let minutosAnticipacionPayload = null;
+    if (anticipacionTexto !== '') {
+      const numero = Number(anticipacionTexto);
+      if (!/^\d+$/.test(anticipacionTexto) || !Number.isInteger(numero) || numero < 0 || numero > 240) {
+        mostrarAlerta('Los minutos de anticipación deben ser un número entero entre 0 y 240', 'warning');
+        return;
+      }
+      minutosAnticipacionPayload = numero;
+    }
+
+    const payload = {
+      nombre: formData.nombre,
+      hora_inicio: formData.hora_inicio,
+      hora_fin: formData.hora_fin,
+      sucursal_id: formData.sucursal_id,
+      minutos_anticipacion: minutosAnticipacionPayload,
+      activo: formData.activo !== false,
+    };
 
     try {
       setGuardando(true);
 
       if (turnoEditando) {
-        await api.put(`/turnos/${turnoEditando.id}`, formData);
+        await api.put(`/turnos/${turnoEditando.id}`, payload);
         mostrarAlerta('Turno actualizado correctamente', 'success');
       } else {
-        await api.post('/turnos', formData);
+        await api.post('/turnos', payload);
         mostrarAlerta('Turno creado correctamente', 'success');
       }
 
@@ -93,7 +114,7 @@ export function AdminTurnos() {
       setModalAbierto(false);
     } catch (error) {
       console.error('Error al guardar turno:', error);
-      mostrarAlerta('Error al guardar el turno', 'error');
+      mostrarAlerta(error.response?.data?.message || 'Error al guardar el turno', 'error');
     } finally {
       setGuardando(false);
     }
@@ -130,7 +151,17 @@ export function AdminTurnos() {
       const finMinutos = Math.round(finTotalMinutos % 60);
       const hora_fin = `${String(finHora).padStart(2, '0')}:${String(finMinutos).padStart(2, '0')}`;
 
-      await api.put(`/turnos/${id}`, { ...turno, hora_fin, activo: true });
+      await api.put(`/turnos/${id}`, {
+        nombre: turno.nombre,
+        hora_inicio: turno.hora_inicio,
+        hora_fin,
+        sucursal_id: turno.sucursal_id || '',
+        minutos_anticipacion:
+          turno.minutos_anticipacion !== null && turno.minutos_anticipacion !== undefined
+            ? turno.minutos_anticipacion
+            : null,
+        activo: true,
+      });
       mostrarAlerta('Turno reactivado correctamente', 'success');
       await cargarDatos();
     } catch (error) {
@@ -145,51 +176,49 @@ export function AdminTurnos() {
 
   if (cargando) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-neutral-950">
+      <div className="flex min-h-[70vh] items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
-          <p className="text-gray-400 tracking-wide">Cargando turnos...</p>
+          <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-2 border-white/25 border-b-[#85CED1]"></div>
+          <p className="tracking-wide text-[#F3FAFA]/85">Cargando turnos...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-slate-950 text-white">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.14),transparent_32%),radial-gradient(circle_at_top_right,rgba(59,130,246,0.18),transparent_30%),radial-gradient(circle_at_bottom,rgba(15,23,42,0.96),rgba(2,6,23,1))]" />
-      <div className="absolute inset-0 opacity-[0.03] bg-[linear-gradient(rgba(255,255,255,0.9)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.9)_1px,transparent_1px)] bg-size-[36px_36px]" />
+    <div className="relative min-h-full text-[#F3FAFA]">
       <div className="relative mx-auto flex max-w-7xl flex-col gap-6 px-4 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
-        <div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
+        <div className="mb-2 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="mt-3 text-3xl font-medium tracking-tight text-white sm:text-4xl">Turnos</h1>
+            <h1 className="mt-3 text-3xl font-medium tracking-tight text-[#F3FAFA] drop-shadow-[0_2px_14px_rgba(14,58,66,0.3)] sm:text-4xl">Turnos</h1>
           </div>
           <button
             onClick={abrirModalCrear}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-600 px-4 py-3 text-sm font-medium text-white shadow-lg shadow-cyan-950/30 transition hover:bg-cyan-500 active:scale-[0.99] sm:w-auto"
+            className="apple-glass-primary inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-[#F3FAFA] transition active:scale-[0.99] sm:w-auto"
           >
             <Plus size={18} />
             Nuevo turno
           </button>
         </div>
 
-        <div className="flex items-center gap-3 mb-6">
+        <div className="flex items-center gap-3">
           <input
             type="checkbox"
             id="mostrarInactivos"
             checked={mostrarInactivos}
             onChange={(e) => setMostrarInactivos(e.target.checked)}
-            className="w-4 h-4 accent-cyan-500"
+            className="h-4 w-4 accent-[#85CED1]"
           />
-          <label htmlFor="mostrarInactivos" className="text-gray-400 text-sm cursor-pointer">
+          <label htmlFor="mostrarInactivos" className="cursor-pointer text-sm text-[#F3FAFA]/85">
             Mostrar turnos inactivos
           </label>
         </div>
 
         {turnosFiltrados.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-white/10 bg-white/3 px-6 py-16 text-center">
-            <Clock className="mx-auto mb-4 text-slate-600" size={34} />
-            <p className="font-medium text-slate-300">No hay turnos registrados</p>
-            <p className="mt-1 text-sm text-slate-500">Agrega el primero para comenzar a gestionar los horarios.</p>
+          <div className="apple-glass-panel rounded-[2rem] px-6 py-16 text-center">
+            <Clock className="mx-auto mb-4 text-[#F3FAFA]/50" size={34} />
+            <p className="font-medium text-[#F3FAFA]">No hay turnos registrados</p>
+            <p className="mt-1 text-sm text-[#F3FAFA]/70">Agrega el primero para comenzar a gestionar los horarios.</p>
           </div>
         ) : (
         <>
@@ -204,47 +233,45 @@ export function AdminTurnos() {
               const hora_fin = `${String(finHora).padStart(2, '0')}:${String(finMinutos).padStart(2, '0')}`;
 
               return (
-                <article key={turno.id} className="rounded-2xl border border-white/10 bg-white/4 p-4 shadow-lg shadow-black/10 backdrop-blur-xl">
+                <article key={turno.id} className="apple-glass-panel rounded-3xl p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <h2 className="truncate font-semibold text-white">{turno.nombre}</h2>
-                      <p className="mt-1 text-sm text-slate-400">{`${turno.hora_inicio} → ${hora_fin}`}</p>
+                      <h2 className="truncate font-semibold text-[#F3FAFA]">{turno.nombre}</h2>
+                      <p className="mt-1 text-sm text-[#F3FAFA]/75">{`${turno.hora_inicio} → ${hora_fin}`}</p>
                     </div>
-                    <span className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-medium ${turno.activo ? 'border-emerald-400/20 bg-emerald-500/10 text-emerald-300' : 'border-rose-400/20 bg-rose-500/10 text-rose-300'}`}>
+                    <span className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-medium ${turno.activo ? 'border-emerald-300/35 bg-emerald-400/20 text-emerald-100' : 'border-rose-300/35 bg-rose-500/20 text-rose-100'}`}>
                       {turno.activo ? 'Activo' : 'Inactivo'}
                     </span>
                   </div>
-                  <dl className="mt-4 grid grid-cols-2 gap-x-3 gap-y-3 border-y border-white/5 py-3 text-sm">
+                  <dl className="mt-4 grid grid-cols-2 gap-x-3 gap-y-3 border-y border-white/15 py-3 text-sm">
                     <div>
-                      <dt className="text-[10px] uppercase tracking-wider text-slate-500">Horario</dt>
-                      <dd className="mt-1 truncate text-slate-200">{`${turno.hora_inicio} → ${hora_fin}`}</dd>
+                      <dt className="text-[10px] uppercase tracking-wider text-[#F3FAFA]/65">Horario</dt>
+                      <dd className="mt-1 truncate text-[#F3FAFA]">{`${turno.hora_inicio} → ${hora_fin}`}</dd>
                     </div>
                     <div>
-                      <dt className="text-[10px] uppercase tracking-wider text-slate-500">Sucursal</dt>
-                      <dd className="mt-1 truncate text-slate-200">{sucursal?.nombre || 'Global'}</dd>
+                      <dt className="text-[10px] uppercase tracking-wider text-[#F3FAFA]/65">Sucursal</dt>
+                      <dd className="mt-1 truncate text-[#F3FAFA]">{sucursal?.nombre || 'Global'}</dd>
                     </div>
                     <div>
-                      <dt className="text-[10px] uppercase tracking-wider text-slate-500">Bono</dt>
-                      <dd className={`mt-1 ${turno.bono_activo ? 'text-emerald-300' : 'text-slate-400'}`}>
-                        {turno.bono_activo ? 'Aplica' : 'No aplica'}
+                      <dt className="text-[10px] uppercase tracking-wider text-[#F3FAFA]/65">Anticipación</dt>
+                      <dd className="mt-1 text-[#F3FAFA]">
+                        {turno.minutos_anticipacion !== null && turno.minutos_anticipacion !== undefined
+                          ? `${turno.minutos_anticipacion} min`
+                          : 'Sin límite'}
                       </dd>
-                    </div>
-                    <div>
-                      <dt className="text-[10px] uppercase tracking-wider text-slate-500">Minutos bono</dt>
-                      <dd className="mt-1 text-slate-200">{turno.minutos_bono} min</dd>
                     </div>
                   </dl>
                   <div className="mt-3 flex items-center justify-end gap-2">
                     <button
                       onClick={() => abrirModalEditar(turno)}
-                      className="inline-flex h-10 items-center gap-2 rounded-xl border border-cyan-400/20 bg-cyan-500/10 px-3 text-sm font-medium text-cyan-100 transition hover:bg-cyan-500/20"
+                      className="apple-glass-pill inline-flex h-10 items-center gap-2 rounded-full px-3.5 text-sm font-medium text-[#F3FAFA] transition"
                     >
                       <Edit size={16} /> Editar
                     </button>
                     {turno.activo ? (
                       <button
                         onClick={() => eliminarTurno(turno.id)}
-                        className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-rose-400/20 bg-rose-500/10 text-rose-300 transition hover:bg-rose-500/20"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-rose-300/35 bg-rose-500/20 text-rose-100 transition hover:bg-rose-500/30"
                         title="Eliminar turno"
                         aria-label={`Eliminar ${turno.nombre}`}
                       >
@@ -253,7 +280,7 @@ export function AdminTurnos() {
                     ) : (
                       <button
                         onClick={() => reactivarTurno(turno.id)}
-                        className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-500/10 text-emerald-300 transition hover:bg-emerald-500/20"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-emerald-300/35 bg-emerald-500/20 text-emerald-100 transition hover:bg-emerald-500/30"
                         title="Reactivar turno"
                         aria-label={`Reactivar ${turno.nombre}`}
                       >
@@ -266,30 +293,27 @@ export function AdminTurnos() {
             })}
           </div>
 
-        <div className="hidden overflow-hidden rounded-3xl border border-white/10 bg-white/4 shadow-[0_20px_60px_rgba(0,0,0,0.18)] backdrop-blur-xl md:block">
+        <div className="apple-glass-panel hidden overflow-hidden rounded-[2rem] md:block">
           <div className="overflow-x-auto">
             <table className="w-full min-w-225 border-collapse">
               <thead>
-                <tr className="border-b border-white/10">
-                  <th className="px-4 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                <tr className="border-b border-white/15 bg-white/[0.06]">
+                  <th className="px-5 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/75">
                     Nombre
                   </th>
-                  <th className="px-4 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                  <th className="px-4 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/75">
                     Horario
                   </th>
-                  <th className="px-4 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                  <th className="px-4 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/75">
                     Sucursal
                   </th>
-                  <th className="px-4 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-                    Bono
+                  <th className="px-4 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/75">
+                    Anticipación
                   </th>
-                  <th className="px-4 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-                    Minutos bono
-                  </th>
-                  <th className="px-4 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                  <th className="px-4 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/75">
                     Estado
                   </th>
-                  <th className="px-5 py-4 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                  <th className="px-5 py-4 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/75">
                     Acciones
                   </th>
                 </tr>
@@ -307,55 +331,56 @@ export function AdminTurnos() {
                   return (
                     <tr
                       key={turno.id}
-                      className="border-b border-white/5 transition hover:bg-cyan-500/4"
+                      className="border-b border-white/10 transition hover:bg-white/[0.08]"
                     >
-                      <td className="px-4 py-4 text-sm text-slate-400">
+                      <td className="px-5 py-4 text-sm font-medium text-[#F3FAFA]">
                       {turno.nombre}
                       </td>
-                      <td className="px-4 py-4 text-sm text-slate-400">
+                      <td className="px-4 py-4 text-sm text-[#F3FAFA]/85">
                       {`${turno.hora_inicio} → ${hora_fin}`}
                       </td>
-                      <td className="px-4 py-4 text-sm text-slate-400">
+                      <td className="px-4 py-4 text-sm text-[#F3FAFA]/80">
                       {sucursal?.nombre || 'Global'}
                       </td>
-                      <td className="px-4 py-4 text-sm text-slate-400">
-                        {turno.bono_activo ? (
-                          <span className="text-green-400 font-semibold">✓ Sí</span>
+                      <td className="px-4 py-4 text-sm">
+                        {turno.minutos_anticipacion !== null && turno.minutos_anticipacion !== undefined ? (
+                          <span className="inline-block rounded-full border border-[#85CED1]/45 bg-[#85CED1]/20 px-2.5 py-0.5 text-xs font-medium text-[#F3FAFA]">
+                            {turno.minutos_anticipacion} min
+                          </span>
                         ) : (
-                          <span className="text-gray-500">✗ No</span>
+                          <span className="text-[#F3FAFA]/65">Sin límite</span>
                         )}
                       </td>
-                      <td className="py-4 px-4 text-gray-400 text-sm">{turno.minutos_bono} min</td>
-                      <td className="px-4 py-4 text-sm text-slate-400">
+                      <td className="px-4 py-4 text-sm">
                         <span
-                          className={`inline-block px-3 py-1 rounded-full text-sm font-medium border ${turno.activo
-                            ? 'bg-green-900/30 text-green-400 border-green-600/30'
-                            : 'bg-red-900/30 text-red-400 border-red-600/30'
+                          className={`inline-block rounded-full border px-3 py-1 text-xs font-medium ${turno.activo
+                            ? 'border-emerald-300/35 bg-emerald-400/20 text-emerald-100'
+                            : 'border-rose-300/35 bg-rose-500/20 text-rose-100'
                             }`}
                         >
                           {turno.activo ? 'Activo' : 'Inactivo'}
                         </span>
                       </td>
-                      <td className="py-4 px-4">
-                        <div className="flex gap-2 justify-center">
+                      <td className="px-4 py-4">
+                        <div className="flex justify-center gap-2">
                           <button
                             onClick={() => abrirModalEditar(turno)}
-                            className="inline-flex items-center gap-1 px-3 py-2 bg-cyan-500/10 text-cyan-300 border border-cyan-400/20 rounded-xl hover:bg-cyan-500/20 transition text-sm"
+                            className="apple-glass-pill inline-flex items-center gap-1 rounded-full p-2.5 text-sm text-[#F3FAFA] transition"
                           >
-                            <Edit size={16} />
+                            <Edit size={15} />
                           </button>
                           {turno.activo ? (
                             <button
                               onClick={() => eliminarTurno(turno.id)}
-                              className="inline-flex items-center gap-1 px-3 py-2 bg-red-900/30 text-red-400 border border-red-600/30 rounded-xl hover:bg-red-900/50 transition text-sm"
+                              className="inline-flex items-center gap-1 rounded-full border border-rose-300/35 bg-rose-500/20 p-2.5 text-sm text-rose-100 transition hover:bg-rose-500/35"
                             >
-                              <Trash2 size={16} />
+                              <Trash2 size={15} />
                             </button>
                           ) : (
                             <button onClick={() => reactivarTurno(turno.id)}
-                              className="inline-flex items-center gap-1 px-3 py-2 bg-green-900/30 text-green-400 border border-green-600/30 rounded-xl hover:bg-green-900/50 transition text-sm"
+                              className="inline-flex items-center gap-1 rounded-full border border-emerald-300/35 bg-emerald-500/20 p-2.5 text-sm text-emerald-100 transition hover:bg-emerald-500/35"
                             >
-                              <Power size={16} />
+                              <Power size={15} />
                             </button>
                           )}
                         </div>
@@ -372,63 +397,63 @@ export function AdminTurnos() {
       </div>
 
       {modalAbierto && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-md sm:p-4">
-          <div className="max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/2 shadow-[0_24px_80px_rgba(0,0,0,0.5)] backdrop-blur-3xl flex flex-col">
-            <div className="flex items-center justify-between border-b border-white/10 px-5 pb-4 pt-5 sm:px-7 sm:pb-5 sm:pt-6">
-                            <div>
-                                <h2 className="text-lg font-light text-gray-100 tracking-wide m-0">
-                {turnoEditando ? 'Editar turno' : 'Nuevo turno'}
-              </h2>
-                            </div>
-                            <button
-                                onClick={() => setModalAbierto(false)}
-                                className="w-8 h-8 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 text-gray-400 hover:text-gray-200 hover:bg-white/10 transition"
-                            >
-                                <X size={16} />
-                            </button>
-                        </div>
-
-            <form onSubmit={guardarTurno} className="flex flex-col max-h-[calc(100dvh-10rem)]">
-                            <div className="flex flex-col gap-4 px-5 py-5 sm:px-7 overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E3A42]/45 p-3 backdrop-blur-md sm:p-4">
+          <div className="apple-glass-sheet flex max-h-[calc(100dvh-1.5rem)] w-full max-w-md flex-col overflow-hidden rounded-[2rem] text-[#F3FAFA]">
+            <div className="flex items-center justify-between border-b border-white/15 px-5 pb-4 pt-5 sm:px-7 sm:pb-5 sm:pt-6">
               <div>
-                <label className="block text-[11px] uppercase tracking-widest text-gray-500 font-medium mb-1.5">Nombre</label>
+                <h2 className="m-0 text-lg font-medium tracking-wide text-[#F3FAFA]">
+                  {turnoEditando ? 'Editar turno' : 'Nuevo turno'}
+                </h2>
+              </div>
+              <button
+                onClick={() => setModalAbierto(false)}
+                className="apple-glass-pill flex h-8 w-8 items-center justify-center rounded-full text-[#F3FAFA] transition"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <form onSubmit={guardarTurno} className="flex max-h-[calc(100dvh-10rem)] flex-col">
+              <div className="flex flex-col gap-4 overflow-y-auto px-5 py-5 sm:px-7">
+              <div>
+                <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-widest text-[#F3FAFA]/75">Nombre</label>
                 <input
                   type="text"
                   value={formData.nombre}
                   onChange={(e) => setFormData({ ...formData, nombre: e.target.value })}
                   placeholder="ej: Matutino, Vespertino"
-                  className="w-full px-3 py-2.5 bg-black/20 border border-white/5 rounded-xl text-white text-sm focus:outline-none focus:border-cyan-400 focus:bg-white/10 shadow-inner transition"
+                  className="apple-glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm transition"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] uppercase tracking-widest text-gray-500 font-medium mb-1.5">Hora de inicio</label>
+                <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-widest text-[#F3FAFA]/75">Hora de inicio</label>
                 <input
                   type="time"
                   value={formData.hora_inicio}
                   onChange={(e) => setFormData({ ...formData, hora_inicio: e.target.value })}
-                  className="w-full px-3 py-2.5 bg-black/20 border border-white/5 rounded-xl text-white text-sm focus:outline-none focus:border-cyan-400 focus:bg-white/10 shadow-inner transition"
+                  className="apple-glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm transition"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] uppercase tracking-widest text-gray-500 font-medium mb-1.5">Hora de fin</label>
+                <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-widest text-[#F3FAFA]/75">Hora de fin</label>
                 <input
                   type="time"
                   value={formData.hora_fin}
                   onChange={(e) => setFormData({ ...formData, hora_fin: e.target.value })}
-                  className="w-full px-3 py-2.5 bg-black/20 border border-white/5 rounded-xl text-white text-sm focus:outline-none focus:border-cyan-400 focus:bg-white/10 shadow-inner transition"
+                  className="apple-glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm transition"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] uppercase tracking-widest text-gray-500 font-medium mb-1.5">Sucursal</label>
+                <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-widest text-[#F3FAFA]/75">Sucursal</label>
                 <select
                   value={formData.sucursal_id}
                   onChange={(e) =>
                     setFormData({ ...formData, sucursal_id: e.target.value })
                   }
-                  className="w-full px-3 py-2.5 bg-black/20 border border-white/5 rounded-xl text-white text-sm focus:outline-none focus:border-cyan-400 focus:bg-white/10 shadow-inner transition"
+                  className="apple-glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm transition"
                 >
                   <option value="">Global (todas las sucursales)</option>
                   {sucursales.map((sucursal) => (
@@ -440,50 +465,42 @@ export function AdminTurnos() {
               </div>
 
               <div>
-                <label className="block text-[11px] uppercase tracking-widest text-gray-500 font-medium mb-1.5">Minutos de bono</label>
+                <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-widest text-[#F3FAFA]/75">
+                  Minutos permitidos para registrar entrada antes de la hora
+                </label>
                 <input
                   type="number"
-                  value={formData.minutos_bono}
-                  onChange={(e) => setFormData({ ...formData, minutos_bono: e.target.value })}
-                  placeholder="ej: 10"
-                  className="w-full px-3 py-2.5 bg-black/20 border border-white/5 rounded-xl text-white text-sm focus:outline-none focus:border-cyan-400 focus:bg-white/10 shadow-inner transition"
+                  min="0"
+                  max="240"
+                  step="1"
+                  value={formData.minutos_anticipacion}
+                  onChange={(e) => setFormData({ ...formData, minutos_anticipacion: e.target.value })}
+                  placeholder="Sin límite"
+                  className="apple-glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm transition"
                 />
-                <p className="text-gray-500 text-xs mt-2">
-                  El empleado debe llegar con esta anticipación o más para ganar el bono de puntualidad.
+                <p className="mt-2 text-xs text-[#F3FAFA]/70">
+                  Si lo dejas vacío no hay límite. Ejemplo: con 5 minutos, un turno de 7:00 permite registrar desde las 6:55.
                 </p>
               </div>
 
-              <div className="flex items-center gap-3">
-                <input
-                  type="checkbox"
-                  id="bono_activo"
-                  checked={formData.bono_activo}
-                  onChange={(e) => setFormData({ ...formData, bono_activo: e.target.checked })}
-                  className="w-4 h-4 accent-cyan-500"
-                />
-                <label htmlFor="bono_activo" className="text-gray-300 text-sm cursor-pointer">
-                  Este turno aplica bono de puntualidad
-                </label>
               </div>
-
-                                          </div>
-                            <div className="flex gap-3 border-t border-white/10 px-5 pb-5 pt-4 sm:px-7 sm:pb-6">
-                                <button
-                                    type="button"
-                                    onClick={() => setModalAbierto(false)}
-                                    className="flex-1 py-2.5 bg-white/5 border border-white/10 rounded-xl text-gray-300 text-sm font-medium hover:bg-white/10 transition"
-                                >
-                                    Cancelar
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={guardando}
-                                    className="flex-1 py-2.5 bg-cyan-600 text-white text-sm font-medium rounded-xl hover:bg-cyan-500 shadow-lg shadow-cyan-900/20 disabled:opacity-50 disabled:cursor-not-allowed transition"
-                                >
-                                    {guardando ? 'Guardando...' : 'Guardar'}
-                                </button>
-                            </div>
-                        </form>
+              <div className="flex gap-3 border-t border-white/15 px-5 pb-5 pt-4 sm:px-7 sm:pb-6">
+                <button
+                  type="button"
+                  onClick={() => setModalAbierto(false)}
+                  className="apple-glass-pill flex-1 rounded-full py-2.5 text-sm font-medium text-[#F3FAFA] transition"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={guardando}
+                  className="apple-glass-primary flex-1 rounded-full py-2.5 text-sm font-semibold text-[#F3FAFA] transition disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {guardando ? 'Guardando...' : 'Guardar'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

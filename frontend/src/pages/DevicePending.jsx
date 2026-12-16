@@ -14,30 +14,33 @@ export function DevicePending({ estado: estadoProp }) {
   const Icon = isPendiente ? Clock : ShieldAlert;
 
   return (
-    <div className="min-h-screen bg-neutral-950 flex flex-col items-center justify-center p-4">
-      <div className="text-center max-w-md">
-        <div className="mb-8">
+    <div className="apple-aqua-bg relative flex min-h-screen flex-col items-center justify-center overflow-hidden p-4 text-[#F3FAFA]">
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#85CED1]/70 blur-2xl sm:h-120 sm:w-120" />
+        <div className="absolute -bottom-28 right-[8%] h-80 w-80 rounded-full bg-[#0E3A42]/80 blur-3xl sm:h-128 sm:w-lg" />
+      </div>
+
+      <div className="apple-glass-panel relative z-10 w-full max-w-md rounded-4xl p-8 text-center">
+        <div className="mb-6 flex justify-center">
           <Logo size="lg" />
         </div>
 
-        <div className="mb-8">
+        <div className="apple-glass-pill mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full">
           <Icon
-            size={64}
-            className={`mx-auto mb-6 ${
-              isPendiente ? 'text-yellow-500' : 'text-red-500'
-            }`}
+            size={40}
+            className={isPendiente ? 'text-amber-300' : 'text-rose-300'}
           />
         </div>
 
-        <h1 className="text-3xl font-light text-white tracking-wide mb-4">
+        <h1 className="mb-3 text-3xl font-medium tracking-wide text-[#F3FAFA]">
           {titulo}
         </h1>
 
-        <p className="text-gray-300 text-lg mb-6 leading-relaxed">
+        <p className="mb-5 text-base leading-relaxed text-[#F3FAFA]/85">
           {mensaje}
         </p>
 
-        <p className="text-gray-500 font-light text-sm tracking-wide">
+        <p className="text-xs tracking-wide text-[#F3FAFA]/65">
           Contacta a tu administrador para más información
         </p>
       </div>

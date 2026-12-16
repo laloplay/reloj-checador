@@ -160,7 +160,7 @@ router.get('/:id', allowAdminOrDevice, async (req, res) => {
 
 
 router.post('/', verifyAdmin, async (req, res) => {
-  const { nombre_completo, fecha_ingreso, fecha_nacimiento, turno_id, sucursal_id, aplica_bono, puesto_id, dia_descanso, registro_facial_pendiente, registro_facial_horas } = req.body;
+  const { nombre_completo, fecha_ingreso, fecha_nacimiento, turno_id, sucursal_id, puesto_id, dia_descanso, registro_facial_pendiente, registro_facial_horas } = req.body;
 
   if (!nombre_completo) {
     return res.status(400).json({ message: 'El nombre completo es obligatorio' });
@@ -177,20 +177,18 @@ router.post('/', verifyAdmin, async (req, res) => {
         fecha_nacimiento,
         turno_id,
         sucursal_id,
-        aplica_bono,
         puesto_id,
         dia_descanso,
         registro_facial_pendiente,
         registro_facial_expira,
         registro_facial_horas
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, CASE WHEN $9 THEN NOW() + ($10::int * INTERVAL '1 hour') ELSE NULL END, $10)
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, CASE WHEN $8 THEN NOW() + ($9::int * INTERVAL '1 hour') ELSE NULL END, $9)
       RETURNING *`, [
       nombre_completo,
       fecha_ingreso || null,
       fecha_nacimiento || null,
       turno_id,
       sucursal_id,
-      aplica_bono !== false,
       puesto_id,
       normalizeDiasDescanso(dia_descanso),
       registroFacialPendiente,
@@ -210,19 +208,18 @@ router.post('/', verifyAdmin, async (req, res) => {
 
 router.put('/:id', verifyAdmin, async (req, res) => {
   const { id } = req.params;
-  const { nombre_completo, fecha_ingreso, fecha_nacimiento, turno_id, sucursal_id, aplica_bono, puesto_id, dia_descanso, registro_facial_pendiente, registro_facial_horas } = req.body;
+  const { nombre_completo, fecha_ingreso, fecha_nacimiento, turno_id, sucursal_id, puesto_id, dia_descanso, registro_facial_pendiente, registro_facial_horas } = req.body;
 
   const registroFacialPendiente = registro_facial_pendiente === true;
   const horasRegistroFacial = normalizeHorasRegistroFacial(registro_facial_horas);
 
   try {
-    const { rows } = await pool.query(`UPDATE empleados SET nombre_completo = $1, fecha_ingreso = $2, fecha_nacimiento = $3, turno_id = $4, sucursal_id = $5, aplica_bono = $6, puesto_id = $7, dia_descanso = $8, registro_facial_pendiente = $9, registro_facial_expira = CASE WHEN $9 THEN NOW() + ($10::int * INTERVAL '1 hour') ELSE NULL END, registro_facial_horas = $10 WHERE id = $11 RETURNING *`, [
+    const { rows } = await pool.query(`UPDATE empleados SET nombre_completo = $1, fecha_ingreso = $2, fecha_nacimiento = $3, turno_id = $4, sucursal_id = $5, puesto_id = $6, dia_descanso = $7, registro_facial_pendiente = $8, registro_facial_expira = CASE WHEN $8 THEN NOW() + ($9::int * INTERVAL '1 hour') ELSE NULL END, registro_facial_horas = $9 WHERE id = $10 RETURNING *`, [
       nombre_completo,
       fecha_ingreso || null,
       fecha_nacimiento || null,
       turno_id,
       sucursal_id,
-      aplica_bono,
       puesto_id,
       normalizeDiasDescanso(dia_descanso),
       registroFacialPendiente,

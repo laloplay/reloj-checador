@@ -2,7 +2,7 @@ const express = require('express');
 const dayjs = require('dayjs');
 const pool = require('../db/pool');
 const authenticateAdmin = require('../middleware/auth');
-const { construirDiasEmpleado, evaluarDiasParaBono } = require('../services/registros');
+const { construirDiasEmpleado } = require('../services/registros');
 
 require('dayjs/locale/es');
 dayjs.locale('es');
@@ -89,12 +89,9 @@ router.get('/calcular', async (req, res) => {
     fecha_inicio,
     fecha_fin,
     sucursal_id,
-    bono_modo = 'porcentaje',
-    bono_valor = '10',
   } = req.query;
 
   const periodoInfo = resolverPeriodo({ tipo, fecha, fecha_inicio, fecha_fin });
-  const valorBonoNum = Math.max(0, Number(bono_valor) || 0);
 
   try {
     const [empleadosRes, sinPuestoRes] = await Promise.all([
@@ -105,7 +102,6 @@ router.get('/calcular', async (req, res) => {
            e.fecha_ingreso,
            e.fecha_nacimiento,
            e.dia_descanso,
-           e.aplica_bono,
            e.sucursal_id,
            s.nombre AS sucursal_nombre,
            p.id AS puesto_id,
@@ -114,9 +110,7 @@ router.get('/calcular', async (req, res) => {
            t.id AS turno_id,
            t.nombre AS turno_nombre,
            t.hora_inicio AS turno_hora_inicio,
-           t.hora_fin AS turno_hora_fin,
-           t.minutos_bono AS turno_minutos_bono,
-           t.bono_activo AS turno_bono_activo
+           t.hora_fin AS turno_hora_fin
          FROM empleados e
          JOIN puestos p ON e.puesto_id = p.id
          LEFT JOIN sucursales s ON e.sucursal_id = s.id
@@ -166,7 +160,6 @@ router.get('/calcular', async (req, res) => {
         let diasJustificados = 0;
         let diasFuturos = 0;
         let diasExtraTrabajados = 0;
-        let bonosDiarios = 0;
 
         const diasAjustados = (calendario.dias || []).map((dia) => {
           if (dia.es_futuro) {
@@ -214,9 +207,6 @@ router.get('/calcular', async (req, res) => {
             } else {
               diasPuntuales++;
             }
-            if (dia.tiene_bono) {
-              bonosDiarios++;
-            }
           } else if (!esNoLaborableJustificado) {
             faltas++;
           }
@@ -241,42 +231,7 @@ router.get('/calcular', async (req, res) => {
         const descuento =
           faltas > 0 ? Math.min(salarioPeriodo, round2(faltas * salarioDiarioExacto)) : 0;
 
-        const aplicaBonoConfig =
-          empleado.aplica_bono !== false && empleado.turno_bono_activo !== false;
-
-        const diasSinBono = Math.max(0, diasTrabajados - bonosDiarios);
-        const evaluacionBono = evaluarDiasParaBono(diasAjustados, aplicaBonoConfig);
-        const acreedorBono = evaluacionBono.valido;
-
-        let motivoBono = 'Válido · Cumplió llegada con bono todos los días';
-        if (!aplicaBonoConfig) {
-          motivoBono = 'Inválido · Bono desactivado en empleado o turno';
-        } else if (faltas > 0 && retardos > 0) {
-          motivoBono = `Inválido · ${faltas} ${faltas === 1 ? 'falta' : 'faltas'} y ${retardos} ${retardos === 1 ? 'retardo' : 'retardos'}`;
-        } else if (faltas > 0) {
-          motivoBono = `Inválido · ${faltas} ${faltas === 1 ? 'falta registrada' : 'faltas registradas'}`;
-        } else if (retardos > 0) {
-          motivoBono = `Inválido · ${retardos} ${retardos === 1 ? 'retardo registrado' : 'retardos registrados'}`;
-        } else if (diasSinBono > 0) {
-          motivoBono = `Inválido · ${diasSinBono} ${
-            diasSinBono === 1 ? 'día fuera' : 'días fuera'
-          } del margen de bono (${empleado.turno_minutos_bono ?? 10} min antes)`;
-        } else if (diasPermiso > 0 || diasVacaciones > 0) {
-          motivoBono = 'Inválido · Permiso o vacaciones en el período';
-        } else if (diasTrabajados === 0) {
-          motivoBono = 'Inválido · Sin asistencias registradas en el período';
-        }
-
-        let montoBono = 0;
-        if (acreedorBono) {
-          if (bono_modo === 'porcentaje') {
-            montoBono = round2(salarioPeriodo * (valorBonoNum / 100));
-          } else if (bono_modo === 'fijo') {
-            montoBono = round2(valorBonoNum);
-          }
-        }
-
-        const salarioNeto = round2(Math.max(0, salarioPeriodo - descuento + montoBono));
+        const salarioNeto = round2(Math.max(0, salarioPeriodo - descuento));
 
         return {
           empleado_id: empleado.id,
@@ -289,7 +244,6 @@ router.get('/calcular', async (req, res) => {
           turno_nombre: empleado.turno_nombre || 'Sin turno',
           turno_hora_inicio: empleado.turno_hora_inicio,
           turno_hora_fin: empleado.turno_hora_fin,
-          aplica_bono: aplicaBonoConfig,
           salario_quincenal: salarioQuincenal,
           salario_diario: salarioDiario,
           salario_base: salarioPeriodo,
@@ -308,10 +262,6 @@ router.get('/calcular', async (req, res) => {
           dias_cumpleanos: diasCumpleanos,
           dias_futuros: diasFuturos,
           dias_extra_trabajados: diasExtraTrabajados,
-          bonos_diarios: bonosDiarios,
-          acreedor_bono: acreedorBono,
-          motivo_bono: motivoBono,
-          monto_bono: montoBono,
           descuento,
           salario_neto: salarioNeto,
           dias: diasAjustados,

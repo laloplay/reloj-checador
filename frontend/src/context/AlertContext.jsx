@@ -163,7 +163,7 @@ export function AlertProvider({ children }) {
     <AlertContext.Provider value={{ mostrarAlerta, confirmar }}>
       {children}
 
-      {/* Contenedor flotante de Alertas Liquid Glass */}
+      {/* Contenedor flotante de Alertas Apple Liquid Glass */}
       <div
         aria-live="polite"
         className="pointer-events-none fixed right-3 top-3 z-110 flex w-[calc(100vw-1.5rem)] max-w-sm flex-col gap-2.5 sm:right-6 sm:top-6"
@@ -175,23 +175,23 @@ export function AlertProvider({ children }) {
             <div
               key={item.id}
               role="alert"
-              className={`pointer-events-auto relative overflow-hidden rounded-2xl border ${config.border} bg-slate-900/85 px-4 py-3.5 text-white shadow-[0_20px_60px_rgba(0,0,0,0.55)] backdrop-blur-3xl transition-all duration-300`}
+              className="apple-glass-sheet pointer-events-auto relative overflow-hidden rounded-2xl px-4 py-3.5 text-[#F3FAFA] transition-all duration-300"
             >
               <div className={`absolute inset-y-0 left-0 w-1 ${config.bar}`} />
               <div className="flex items-center gap-3 pl-1">
                 <div
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border ${config.badge}`}
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border ${config.badge}`}
                 >
                   <IconComponent size={17} />
                 </div>
-                <p className="min-w-0 flex-1 text-sm leading-snug text-slate-100">
+                <p className="min-w-0 flex-1 text-sm leading-snug text-[#F3FAFA]">
                   {item.mensaje}
                 </p>
                 <button
                   type="button"
                   onClick={() => cerrarAlerta(item.id)}
                   aria-label="Cerrar alerta"
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-slate-400 transition hover:bg-white/10 hover:text-white"
+                  className="apple-glass-pill flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#F3FAFA]/80 transition hover:text-white"
                 >
                   <X size={14} />
                 </button>
@@ -201,28 +201,28 @@ export function AlertProvider({ children }) {
         })}
       </div>
 
-      {/* Modal de Confirmación Liquid Glass */}
+      {/* Modal de Confirmación Apple Liquid Glass */}
       {confirmacion && (
         <div
           onClick={() => resolverConfirmacion(false)}
-          className="fixed inset-0 z-105 flex items-center justify-center bg-slate-950/65 p-3 backdrop-blur-md sm:p-4"
+          className="fixed inset-0 z-105 flex items-center justify-center bg-[#0E3A42]/45 p-3 backdrop-blur-md sm:p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="flex w-full max-w-md flex-col overflow-hidden rounded-[1.75rem] border border-white/12 bg-white/3 shadow-[0_28px_80px_rgba(0,0,0,0.6)] backdrop-blur-3xl"
+            className="apple-glass-sheet flex w-full max-w-md flex-col overflow-hidden rounded-[2rem] text-[#F3FAFA]"
           >
-            <div className="flex items-center justify-between border-b border-white/10 px-5 pb-4 pt-5 sm:px-7 sm:pb-5 sm:pt-6">
+            <div className="flex items-center justify-between border-b border-white/15 px-5 pb-4 pt-5 sm:px-7 sm:pb-5 sm:pt-6">
               <div className="flex items-center gap-3">
                 <div
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border ${
                     confirmacion.variante === 'danger'
-                      ? 'border-rose-400/25 bg-rose-500/15 text-rose-300'
-                      : 'border-cyan-400/25 bg-cyan-500/15 text-cyan-300'
+                      ? 'border-rose-300/35 bg-rose-500/20 text-rose-200'
+                      : 'border-[#85CED1]/40 bg-[#85CED1]/20 text-[#F3FAFA]'
                   }`}
                 >
                   <AlertTriangle size={18} />
                 </div>
-                <h2 className="m-0 text-lg font-light tracking-wide text-gray-100">
+                <h2 className="m-0 text-lg font-medium tracking-wide text-[#F3FAFA]">
                   {confirmacion.titulo}
                 </h2>
               </div>
@@ -230,31 +230,31 @@ export function AlertProvider({ children }) {
                 type="button"
                 onClick={() => resolverConfirmacion(false)}
                 aria-label="Cerrar"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-400 transition hover:bg-white/10 hover:text-white"
+                className="apple-glass-pill flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#F3FAFA]/80 transition hover:text-white"
               >
                 <X size={16} />
               </button>
             </div>
 
             <div className="px-5 py-5 sm:px-7 sm:py-6">
-              <p className="text-sm leading-relaxed text-slate-300">{confirmacion.mensaje}</p>
+              <p className="text-sm leading-relaxed text-[#F3FAFA]/85">{confirmacion.mensaje}</p>
             </div>
 
-            <div className="flex gap-3 border-t border-white/10 px-5 pb-5 pt-4 sm:px-7 sm:pb-6">
+            <div className="flex gap-3 border-t border-white/15 px-5 pb-5 pt-4 sm:px-7 sm:pb-6">
               <button
                 type="button"
                 onClick={() => resolverConfirmacion(false)}
-                className="flex-1 rounded-xl border border-white/10 bg-white/5 py-2.5 text-sm font-medium text-slate-300 transition hover:bg-white/10 hover:text-white"
+                className="apple-glass-pill flex-1 rounded-full py-2.5 text-sm font-medium text-[#F3FAFA] transition"
               >
                 {confirmacion.textoCancelar}
               </button>
               <button
                 type="button"
                 onClick={() => resolverConfirmacion(true)}
-                className={`flex-1 rounded-xl py-2.5 text-sm font-medium text-white shadow-lg transition active:scale-[0.99] ${
+                className={`flex-1 rounded-full py-2.5 text-sm font-semibold text-white shadow-lg transition active:scale-[0.99] ${
                   confirmacion.variante === 'danger'
-                    ? 'bg-rose-600 shadow-rose-950/40 hover:bg-rose-500'
-                    : 'bg-cyan-600 shadow-cyan-950/40 hover:bg-cyan-500'
+                    ? 'border border-rose-300/40 bg-rose-600/85 shadow-rose-950/40 hover:bg-rose-500'
+                    : 'apple-glass-primary'
                 }`}
               >
                 {confirmacion.textoConfirmar}

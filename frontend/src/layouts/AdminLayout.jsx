@@ -109,18 +109,27 @@ export function AdminLayout() {
   const closeMobileMenu = () => setMobileMenuOpen(false);
 
   return (
-    <div className="relative flex min-h-screen overflow-hidden bg-slate-950 text-white">
+    <div className="apple-aqua-bg apple-admin-surface relative flex min-h-screen overflow-x-clip text-[#F3FAFA]">
+      {/* Volúmenes orgánicos fijos estilo wallpaper Apple Aqua Splash */}
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+        <div className="absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#85CED1]/45 blur-3xl sm:h-[28rem] sm:w-[28rem]" />
+        <div className="absolute left-[22%] top-[10%] h-64 w-64 rounded-full bg-[#85CED1]/22 blur-3xl sm:h-96 sm:w-96" />
+        <div className="absolute right-[-6%] top-[20%] h-72 w-72 rounded-full bg-[#85CED1]/40 blur-3xl sm:h-[26rem] sm:w-[26rem]" />
+        <div className="absolute -bottom-28 right-[8%] h-80 w-80 rounded-full bg-[#0E3A42]/85 blur-3xl sm:h-[32rem] sm:w-[32rem]" />
+        <div className="absolute bottom-[10%] left-[12%] h-64 w-64 rounded-full bg-[#17717F]/65 blur-2xl sm:h-96 sm:w-96" />
+      </div>
+
       {mobileMenuOpen && (
         <button
           type="button"
           aria-label="Cerrar menú"
           onClick={closeMobileMenu}
-          className="fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm md:hidden"
+          className="fixed inset-0 z-40 bg-[#0E3A42]/45 backdrop-blur-sm md:hidden"
         />
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-[86vw] max-w-sm border-r border-white/10 bg-slate-950/95 px-4 py-4 shadow-[0_24px_90px_rgba(0,0,0,0.45)] backdrop-blur-2xl transition-transform duration-300 md:sticky md:top-0 md:z-auto md:h-screen md:w-80 md:max-w-none md:translate-x-0 md:border-r md:bg-white/5 md:px-5 md:py-5 ${
+        className={`apple-glass-sidebar fixed inset-y-0 left-0 z-50 w-[86vw] max-w-sm px-4 py-4 transition-transform duration-300 md:sticky md:top-3 md:z-20 md:m-3 md:mr-0 md:h-[calc(100vh-1.5rem)] md:w-76 md:max-w-none md:translate-x-0 md:rounded-[2rem] md:px-4 md:py-5 ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
         }`}
       >
@@ -130,14 +139,13 @@ export function AdminLayout() {
             <button
               type="button"
               onClick={closeMobileMenu}
-              className="absolute right-0 inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-white md:hidden"
+              className="apple-glass-pill absolute right-0 inline-flex h-10 w-10 items-center justify-center rounded-full text-[#F3FAFA] md:hidden"
             >
               <X size={18} />
             </button>
           </div>
 
-          
-          <nav className="flex-1 space-y-2 pr-0 md:overflow-hidden">
+          <nav className="custom-scrollbar flex-1 space-y-2 overflow-y-auto pr-0.5">
             {navigationItems.map((navItem) => {
               if (navItem.type === 'link') {
                 const isActive = location.pathname === navItem.path;
@@ -147,13 +155,14 @@ export function AdminLayout() {
                     key={navItem.path}
                     to={navItem.path}
                     onClick={closeMobileMenu}
-                    className={`flex items-center gap-3 rounded-2xl px-4 py-2.5 transition ${isActive
-                        ? 'border border-cyan-400/20 bg-cyan-500/10 text-white'
-                        : 'border border-transparent text-slate-400 hover:border-white/10 hover:bg-white/5 hover:text-white'
-                      }`}
+                    className={`flex items-center gap-3 rounded-full px-4 py-2.5 transition ${
+                      isActive
+                        ? 'apple-glass-primary font-semibold text-[#F3FAFA]'
+                        : 'text-[#F3FAFA]/80 hover:bg-white/12 hover:text-white'
+                    }`}
                   >
                     <Icon size={18} />
-                    <span className="flex-1 font-medium">{navItem.label}</span>
+                    <span className="flex-1 text-sm font-medium">{navItem.label}</span>
                   </Link>
                 );
               }
@@ -162,23 +171,24 @@ export function AdminLayout() {
               const groupHasActiveItem = navItem.items.some((item) => location.pathname === item.path);
 
               return (
-                <div key={navItem.key} className="space-y-2">
+                <div key={navItem.key} className="space-y-1.5">
                   <button
                     type="button"
                     onClick={() => toggleGroup(navItem.key)}
-                    className={`flex w-full items-center justify-between rounded-2xl border px-3 py-2.5 text-left transition ${groupHasActiveItem
-                        ? 'border-cyan-400/20 bg-cyan-500/10 text-white'
-                        : 'border-white/5 bg-white/0 text-slate-300 hover:border-white/10 hover:bg-white/5 hover:text-white'
-                      }`}
+                    className={`flex w-full items-center justify-between rounded-2xl border px-3.5 py-2.5 text-left transition ${
+                      groupHasActiveItem
+                        ? 'border-[#85CED1]/45 bg-[#0E3A42]/42 text-[#F3FAFA]'
+                        : 'border-[#F3FAFA]/20 bg-[#0E3A42]/26 text-[#F3FAFA]/90 hover:border-[#F3FAFA]/35 hover:bg-[#0E3A42]/40 hover:text-white'
+                    }`}
                   >
-                    <span className="text-[10px] font-semibold uppercase tracking-[0.22em]">
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.2em]">
                       {navItem.label}
                     </span>
                     <ChevronDown size={16} className={`transition-transform ${isOpen ? 'rotate-180' : 'rotate-0'}`} />
                   </button>
 
                   {isOpen && (
-                    <div className="space-y-1.5 pl-1">
+                    <div className="space-y-1 pl-1.5">
                       {navItem.items.map((item) => {
                         const isActive = location.pathname === item.path;
                         const Icon = item.icon;
@@ -189,15 +199,16 @@ export function AdminLayout() {
                             key={item.path}
                             to={item.path}
                             onClick={closeMobileMenu}
-                            className={`flex items-center gap-3 rounded-2xl px-4 py-2.5 transition ${isActive
-                                ? 'border border-cyan-400/20 bg-cyan-500/10 text-white'
-                                : 'border border-transparent text-slate-400 hover:border-white/10 hover:bg-white/5 hover:text-white'
-                              }`}
+                            className={`flex items-center gap-3 rounded-full px-4 py-2.5 transition ${
+                              isActive
+                                ? 'apple-glass-primary font-semibold text-[#F3FAFA]'
+                                : 'text-[#F3FAFA]/80 hover:bg-white/12 hover:text-white'
+                            }`}
                           >
-                            <Icon size={18} />
-                            <span className="flex-1 font-medium">{item.label}</span>
+                            <Icon size={17} />
+                            <span className="flex-1 text-sm font-medium">{item.label}</span>
                             {showBadge && (
-                              <span className="ml-auto inline-flex min-w-6 items-center justify-center rounded-full bg-rose-500 px-2 py-1 text-[11px] font-bold text-white">
+                              <span className="ml-auto inline-flex min-w-6 items-center justify-center rounded-full bg-rose-500 px-2 py-0.5 text-[11px] font-bold text-white ring-2 ring-white/30">
                                 {facialesPendientes}
                               </span>
                             )}
@@ -211,36 +222,38 @@ export function AdminLayout() {
             })}
           </nav>
 
-          <Link
-            to="/admin/ajustes"
-            onClick={closeMobileMenu}
-            className={`flex items-center gap-3 rounded-2xl px-4 py-3 transition w-full ${
-              ['/admin/ajustes', '/admin/dispositivos', '/admin/usuarios'].includes(location.pathname)
-                ? 'border border-cyan-400/20 bg-cyan-500/10 text-white'
-                : 'border border-transparent text-slate-400 hover:border-white/10 hover:bg-white/5 hover:text-white'
-            }`}
-          >
-            <Settings size={18} />
-            <span className="font-medium">Ajustes</span>
-          </Link>
+          <div className="space-y-2 border-t border-white/15 pt-3">
+            <Link
+              to="/admin/ajustes"
+              onClick={closeMobileMenu}
+              className={`flex w-full items-center gap-3 rounded-full px-4 py-2.5 transition ${
+                ['/admin/ajustes', '/admin/dispositivos', '/admin/usuarios'].includes(location.pathname)
+                  ? 'apple-glass-primary font-semibold text-[#F3FAFA]'
+                  : 'text-[#F3FAFA]/80 hover:bg-white/12 hover:text-white'
+              }`}
+            >
+              <Settings size={18} />
+              <span className="text-sm font-medium">Ajustes</span>
+            </Link>
 
-          <button
-            onClick={handleLogout}
-            className="inline-flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-slate-300 transition hover:border-rose-400/20 hover:bg-rose-500/10 hover:text-white"
-          >
-            <LogOut size={18} />
-            <span className="font-medium">Cerrar sesión</span>
-          </button>
+            <button
+              onClick={handleLogout}
+              className="apple-glass-pill inline-flex w-full items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium text-[#F3FAFA] transition hover:text-rose-200 active:scale-[0.98]"
+            >
+              <LogOut size={18} />
+              <span>Cerrar sesión</span>
+            </button>
+          </div>
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 border-b border-white/10 bg-slate-950/80 px-4 py-3 backdrop-blur-xl md:hidden">
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col">
+        <header className="apple-glass-panel sticky top-3 z-30 mx-3 mt-3 rounded-full px-3.5 py-2.5 md:hidden">
           <div className="flex items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-white"
+              className="apple-glass-pill inline-flex h-10 w-10 items-center justify-center rounded-full text-[#F3FAFA]"
               aria-label="Abrir menú"
             >
               <Menu size={20} />
@@ -253,7 +266,7 @@ export function AdminLayout() {
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-white"
+              className="apple-glass-pill inline-flex h-10 w-10 items-center justify-center rounded-full text-[#F3FAFA]"
               aria-label="Cerrar sesión"
             >
               <LogOut size={18} />

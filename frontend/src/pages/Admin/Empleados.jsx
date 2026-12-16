@@ -45,7 +45,6 @@ export function AdminEmpleados() {
         dia_descanso: [],
         registro_facial_pendiente: false,
         registro_facial_horas: 48,
-        aplica_bono: true,
     });
     const [fotoBase64, setFotoBase64] = useState(null);
     const [camaraActiva, setCamaraActiva] = useState(false);
@@ -92,7 +91,6 @@ export function AdminEmpleados() {
             dia_descanso: [],
             registro_facial_pendiente: false,
             registro_facial_horas: 48,
-            aplica_bono: true,
         });
         setFotoBase64(null);
         setModalAbierto(true);
@@ -110,7 +108,6 @@ export function AdminEmpleados() {
             dia_descanso: normalizeDiasDescanso(empleado.dia_descanso),
             registro_facial_pendiente: empleado.registro_facial_pendiente === true,
             registro_facial_horas: empleado.registro_facial_horas || 48,
-            aplica_bono: empleado.aplica_bono !== false,
         });
         setFotoBase64(null);
         setModalAbierto(true);
@@ -261,10 +258,10 @@ export function AdminEmpleados() {
 
     if (cargando) {
         return (
-            <div className="flex min-h-full items-center justify-center bg-slate-950 p-4 text-white">
+            <div className="flex min-h-[70vh] items-center justify-center p-4 text-[#F3FAFA]">
                 <div className="text-center">
-                    <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-2 border-cyan-400/20 border-b-cyan-400" />
-                    <p className="tracking-wide text-slate-400">Cargando empleados...</p>
+                    <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-2 border-white/25 border-b-[#85CED1]" />
+                    <p className="tracking-wide text-[#F3FAFA]/85">Cargando empleados...</p>
                 </div>
             </div>
         );
@@ -283,18 +280,15 @@ export function AdminEmpleados() {
     });
 
     return (
-    <div className="relative min-h-screen overflow-hidden bg-slate-950 text-white">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.14),transparent_32%),radial-gradient(circle_at_top_right,rgba(59,130,246,0.18),transparent_30%),radial-gradient(circle_at_bottom,rgba(15,23,42,0.96),rgba(2,6,23,1))]" />
-      <div className="absolute inset-0 opacity-[0.03] bg-[linear-gradient(rgba(255,255,255,0.9)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.9)_1px,transparent_1px)] bg-size-[36px_36px]" />
-
+    <div className="relative min-h-full text-[#F3FAFA]">
       <div className="relative mx-auto flex max-w-7xl flex-col gap-6 px-4 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                        <h1 className="mt-3 text-3xl font-medium tracking-tight text-white sm:text-4xl">Empleados</h1>
+                        <h1 className="mt-3 text-3xl font-medium tracking-tight text-[#F3FAFA] drop-shadow-[0_2px_14px_rgba(14,58,66,0.3)] sm:text-4xl">Empleados</h1>
                     </div>
                     <button
                         onClick={abrirModalCrear}
-                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-600 px-4 py-3 text-sm font-medium text-white shadow-lg shadow-cyan-950/30 transition hover:bg-cyan-500 active:scale-[0.99] sm:w-auto"
+                        className="apple-glass-primary inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-[#F3FAFA] transition active:scale-[0.99] sm:w-auto"
                     >
                         <Plus size={18} />
                         Nuevo empleado
@@ -306,21 +300,21 @@ export function AdminEmpleados() {
                     <div className="relative sm:col-span-7 lg:col-span-8">
                         <Search
                             size={18}
-                            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#85CED1]"
                         />
                         <input
                             type="text"
                             value={busquedaNombre}
                             onChange={(e) => setBusquedaNombre(e.target.value)}
                             placeholder="Buscar empleado por nombre..."
-                            className="w-full rounded-2xl border border-white/10 bg-white/4 py-3 pl-11 pr-10 text-sm text-white placeholder-slate-500 shadow-[0_12px_32px_rgba(0,0,0,0.16)] backdrop-blur-xl transition focus:border-cyan-400 focus:bg-white/8 focus:outline-none"
+                            className="apple-glass-input w-full rounded-full py-3 pl-11 pr-10 text-sm transition"
                         />
                         {busquedaNombre && (
                             <button
                                 type="button"
                                 onClick={() => setBusquedaNombre('')}
                                 aria-label="Limpiar búsqueda"
-                                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition hover:bg-white/10 hover:text-white"
+                                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#F3FAFA]/75 transition hover:bg-white/15 hover:text-white"
                             >
                                 <X size={16} />
                             </button>
@@ -330,26 +324,25 @@ export function AdminEmpleados() {
                     <div className="relative sm:col-span-5 lg:col-span-4">
                         <Building
                             size={18}
-                            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#85CED1]"
                         />
                         <select
                             value={sucursalFiltro}
                             onChange={(e) => setSucursalFiltro(e.target.value)}
-                            className="w-full rounded-2xl border border-white/10 bg-white/4 py-3 pl-11 pr-4 text-sm text-white shadow-[0_12px_32px_rgba(0,0,0,0.16)] backdrop-blur-xl transition focus:border-cyan-400 focus:bg-white/8 focus:outline-none"
+                            className="apple-glass-input w-full rounded-full py-3 pl-11 pr-4 text-sm transition"
                         >
-                            <option value="" className="bg-slate-900 text-white">
+                            <option value="">
                                 Todas las sucursales
                             </option>
                             {sucursales.map((sucursal) => (
                                 <option
                                     key={sucursal.id}
                                     value={sucursal.id}
-                                    className="bg-slate-900 text-white"
                                 >
                                     {sucursal.nombre}
                                 </option>
                             ))}
-                            <option value="sin_asignar" className="bg-slate-900 text-white">
+                            <option value="sin_asignar">
                                 Sin sucursal asignada
                             </option>
                         </select>
@@ -357,23 +350,23 @@ export function AdminEmpleados() {
                 </div>
 
                 {empleados.length === 0 ? (
-                    <div className="rounded-3xl border border-dashed border-white/10 bg-white/3 px-6 py-16 text-center">
-                        <Users className="mx-auto mb-4 text-slate-600" size={34} />
-                        <p className="font-medium text-slate-300">No hay empleados registrados</p>
-                        <p className="mt-1 text-sm text-slate-500">Agrega el primero para comenzar a gestionar tu equipo.</p>
+                    <div className="apple-glass-panel rounded-[2rem] px-6 py-16 text-center">
+                        <Users className="mx-auto mb-4 text-[#F3FAFA]/50" size={34} />
+                        <p className="font-medium text-[#F3FAFA]">No hay empleados registrados</p>
+                        <p className="mt-1 text-sm text-[#F3FAFA]/70">Agrega el primero para comenzar a gestionar tu equipo.</p>
                     </div>
                 ) : empleadosFiltrados.length === 0 ? (
-                    <div className="rounded-3xl border border-dashed border-white/10 bg-white/3 px-6 py-16 text-center">
-                        <Search className="mx-auto mb-4 text-slate-600" size={34} />
-                        <p className="font-medium text-slate-300">No se encontraron empleados</p>
-                        <p className="mt-1 text-sm text-slate-500">No hay coincidencias con la búsqueda o sucursal seleccionada.</p>
+                    <div className="apple-glass-panel rounded-[2rem] px-6 py-16 text-center">
+                        <Search className="mx-auto mb-4 text-[#F3FAFA]/50" size={34} />
+                        <p className="font-medium text-[#F3FAFA]">No se encontraron empleados</p>
+                        <p className="mt-1 text-sm text-[#F3FAFA]/70">No hay coincidencias con la búsqueda o sucursal seleccionada.</p>
                         <button
                             type="button"
                             onClick={() => {
                                 setBusquedaNombre('');
                                 setSucursalFiltro('');
                             }}
-                            className="mt-4 inline-flex items-center gap-2 rounded-xl border border-cyan-400/20 bg-cyan-500/10 px-4 py-2 text-xs font-medium text-cyan-200 transition hover:bg-cyan-500/20"
+                            className="apple-glass-pill mt-4 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-[#F3FAFA] transition"
                         >
                             Limpiar filtros
                         </button>
@@ -386,59 +379,55 @@ export function AdminEmpleados() {
                                 const sucursal = sucursales.find((s) => s.id === empleado.sucursal_id);
                                 const puesto = puestos.find((p) => p.id === empleado.puesto_id);
                                 return (
-                                    <article key={empleado.id} className="rounded-2xl border border-white/10 bg-white/4 p-4 shadow-lg shadow-black/10 backdrop-blur-xl">
+                                    <article key={empleado.id} className="apple-glass-panel rounded-3xl p-4">
                                         <div className="flex items-start justify-between gap-3">
                                             <div className="min-w-0">
-                                                <h2 className="truncate font-semibold text-white">{empleado.nombre_completo}</h2>
-                                                <p className="mt-1 text-sm text-slate-400">{puesto?.nombre || 'Sin puesto asignado'}</p>
+                                                <h2 className="truncate font-semibold text-[#F3FAFA]">{empleado.nombre_completo}</h2>
+                                                <p className="mt-1 text-sm text-[#F3FAFA]/75">{puesto?.nombre || 'Sin puesto asignado'}</p>
                                             </div>
-                                            <span className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-medium ${empleado.activo ? 'border-emerald-400/20 bg-emerald-500/10 text-emerald-300' : 'border-rose-400/20 bg-rose-500/10 text-rose-300'}`}>
+                                            <span className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-medium ${empleado.activo ? 'border-emerald-300/35 bg-emerald-400/20 text-emerald-100' : 'border-rose-300/35 bg-rose-500/20 text-rose-100'}`}>
                                                 {empleado.activo ? 'Activo' : 'Inactivo'}
                                             </span>
                                         </div>
-                                        <dl className="mt-4 grid grid-cols-2 gap-x-3 gap-y-3 border-y border-white/5 py-3 text-sm">
-                                            <div><dt className="text-[10px] uppercase tracking-wider text-slate-500">Turno</dt><dd className="mt-1 truncate text-slate-200">{turno?.nombre || 'Sin asignar'}</dd></div>
-                                            <div><dt className="text-[10px] uppercase tracking-wider text-slate-500">Sucursal</dt><dd className="mt-1 truncate text-slate-200">{sucursal?.nombre || 'Sin asignar'}</dd></div>
-                                            <div><dt className="text-[10px] uppercase tracking-wider text-slate-500">Rostro</dt><dd className={`mt-1 ${empleado.face_id ? 'text-emerald-300' : 'text-slate-400'}`}>{empleado.face_id ? 'Registrado' : 'Pendiente'}</dd></div>
-                                            <div><dt className="text-[10px] uppercase tracking-wider text-slate-500">Bono</dt><dd className={`mt-1 ${empleado.aplica_bono ? 'text-emerald-300' : 'text-slate-400'}`}>{empleado.aplica_bono ? 'Aplica' : 'No aplica'}</dd></div>
+                                        <dl className="mt-4 grid grid-cols-2 gap-x-3 gap-y-3 border-y border-white/15 py-3 text-sm">
+                                            <div><dt className="text-[10px] uppercase tracking-wider text-[#F3FAFA]/65">Turno</dt><dd className="mt-1 truncate text-[#F3FAFA]">{turno?.nombre || 'Sin asignar'}</dd></div>
+                                            <div><dt className="text-[10px] uppercase tracking-wider text-[#F3FAFA]/65">Sucursal</dt><dd className="mt-1 truncate text-[#F3FAFA]">{sucursal?.nombre || 'Sin asignar'}</dd></div>
+                                            <div><dt className="text-[10px] uppercase tracking-wider text-[#F3FAFA]/65">Rostro</dt><dd className={`mt-1 ${empleado.face_id ? 'text-emerald-200' : 'text-[#F3FAFA]/70'}`}>{empleado.face_id ? 'Registrado' : 'Pendiente'}</dd></div>
                                         </dl>
                                         <div className="mt-3 flex items-center justify-end gap-2">
-                                            {empleado.face_id && <button onClick={() => regenerarAudio(empleado.id)} className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-500/10 text-emerald-300 transition hover:bg-emerald-500/20" title="Regenerar audio" aria-label={`Regenerar audio de ${empleado.nombre_completo}`}><Volume2 size={16} /></button>}
-                                            <button onClick={() => abrirModalEditar(empleado)} className="inline-flex h-10 items-center gap-2 rounded-xl border border-cyan-400/20 bg-cyan-500/10 px-3 text-sm font-medium text-cyan-100 transition hover:bg-cyan-500/20"><Edit size={16} /> Editar</button>
-                                            <button onClick={() => eliminarEmpleado(empleado.id)} className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-rose-400/20 bg-rose-500/10 text-rose-300 transition hover:bg-rose-500/20" title="Desactivar empleado" aria-label={`Desactivar a ${empleado.nombre_completo}`}><UserX size={16} /></button>
+                                            {empleado.face_id && <button onClick={() => regenerarAudio(empleado.id)} className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-emerald-300/35 bg-emerald-500/20 text-emerald-100 transition hover:bg-emerald-500/30" title="Regenerar audio" aria-label={`Regenerar audio de ${empleado.nombre_completo}`}><Volume2 size={16} /></button>}
+                                            <button onClick={() => abrirModalEditar(empleado)} className="apple-glass-pill inline-flex h-10 items-center gap-2 rounded-full px-3.5 text-sm font-medium text-[#F3FAFA] transition"><Edit size={16} /> Editar</button>
+                                            <button onClick={() => eliminarEmpleado(empleado.id)} className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-rose-300/35 bg-rose-500/20 text-rose-100 transition hover:bg-rose-500/30" title="Desactivar empleado" aria-label={`Desactivar a ${empleado.nombre_completo}`}><UserX size={16} /></button>
                                         </div>
                                     </article>
                                 );
                             })}
                         </div>
 
-                    <div className="hidden overflow-hidden rounded-3xl border border-white/10 bg-white/4 shadow-[0_20px_60px_rgba(0,0,0,0.18)] backdrop-blur-xl md:block">
+                    <div className="apple-glass-panel hidden overflow-hidden rounded-[2rem] md:block">
                         <div className="overflow-x-auto">
                         <table className="w-full min-w-225 border-collapse">
                             <thead>
-                                <tr className="border-b border-white/10 bg-white/2">
-                                    <th className="px-5 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                                <tr className="border-b border-white/15 bg-white/[0.06]">
+                                    <th className="px-5 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/75">
                                         Nombre Completo
                                     </th>
-                                    <th className="px-4 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                                    <th className="px-4 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/75">
                                         Turno
                                     </th>
-                                    <th className="px-4 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                                    <th className="px-4 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/75">
                                         Sucursal
                                     </th>
-                                    <th className="px-4 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                                    <th className="px-4 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/75">
                                         Puesto
                                     </th>
-                                    <th className="px-4 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-                                        Aplica Bono
-                                    </th>
-                                    <th className="px-4 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                                    <th className="px-4 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/75">
                                         Rostro
                                     </th>
-                                    <th className="px-4 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                                    <th className="px-4 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/75">
                                         Estado
                                     </th>
-                                    <th className="px-5 py-4 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                                    <th className="px-5 py-4 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/75">
                                         Acciones
                                     </th>
                                 </tr>
@@ -451,32 +440,25 @@ export function AdminEmpleados() {
                                     return (
                                         <tr
                                             key={empleado.id}
-                                            className="border-b border-white/5 transition hover:bg-cyan-500/5"
+                                            className="border-b border-white/10 transition hover:bg-white/[0.08]"
                                         >
-                                            <td className="px-4 py-4 text-sm text-slate-400">
+                                            <td className="px-5 py-4 text-sm font-medium text-[#F3FAFA]">
                                                 {empleado.nombre_completo}
                                             </td>
-                                            <td className="px-4 py-4 text-sm text-slate-400">
+                                            <td className="px-4 py-4 text-sm text-[#F3FAFA]/80">
                                                 {turno?.nombre || 'Sin asignar'}
                                             </td>
-                                            <td className="px-4 py-4 text-sm text-slate-400">
+                                            <td className="px-4 py-4 text-sm text-[#F3FAFA]/80">
                                                 {sucursal?.nombre || 'Sin asignar'}
                                             </td>
-                                            <td className="px-4 py-4 text-sm text-slate-400">
+                                            <td className="px-4 py-4 text-sm text-[#F3FAFA]/80">
                                                 {puesto?.nombre || 'Sin asignar'}
-                                            </td>
-                                            <td className="px-4 py-4 text-sm text-slate-400">
-                                                {empleado.aplica_bono ? (
-                                                    <span className="text-green-400 font-semibold">✓ Sí</span>
-                                                ) : (
-                                                    <span className="text-gray-500">✗ No</span>
-                                                )}
                                             </td>
                                             <td className="px-4 py-4">
                                                 <span
-                                                    className={`inline-block px-3 py-1 rounded-full text-sm font-medium border ${empleado.face_id
-                                                        ? 'bg-green-900/30 text-green-400 border-green-600/30'
-                                                        : 'bg-gray-900/30 text-gray-400 border-gray-600/30'
+                                                    className={`inline-block rounded-full border px-3 py-1 text-xs font-medium ${empleado.face_id
+                                                        ? 'border-emerald-300/35 bg-emerald-400/20 text-emerald-100'
+                                                        : 'border-white/20 bg-white/10 text-[#F3FAFA]/75'
                                                         }`}
                                                 >
                                                     {empleado.face_id ? '✓ Registrado' : '○ Pendiente'}
@@ -484,36 +466,36 @@ export function AdminEmpleados() {
                                             </td>
                                             <td className="px-4 py-4">
                                                 <span
-                                                    className={`inline-block px-3 py-1 rounded-full text-sm font-medium border ${empleado.activo
-                                                        ? 'bg-green-900/30 text-green-400 border-green-600/30'
-                                                        : 'bg-red-900/30 text-red-400 border-red-600/30'
+                                                    className={`inline-block rounded-full border px-3 py-1 text-xs font-medium ${empleado.activo
+                                                        ? 'border-emerald-300/35 bg-emerald-400/20 text-emerald-100'
+                                                        : 'border-rose-300/35 bg-rose-500/20 text-rose-100'
                                                         }`}
                                                 >
                                                     {empleado.activo ? 'Activo' : 'Inactivo'}
                                                 </span>
                                             </td>
                                             <td className="px-5 py-4">
-                                                <div className="flex gap-2 justify-center">
+                                                <div className="flex justify-center gap-2">
                                                     {empleado.face_id && (
                                                         <button
                                                             onClick={() => regenerarAudio(empleado.id)}
-                                                            className="inline-flex items-center gap-1 px-3 py-2 bg-emerald-900/30 text-emerald-400 border border-emerald-600/30 rounded-lg hover:bg-emerald-900/50 transition text-sm"
+                                                            className="inline-flex items-center gap-1 rounded-full border border-emerald-300/35 bg-emerald-500/20 p-2.5 text-sm text-emerald-100 transition hover:bg-emerald-500/35"
                                                             title="Regenerar audio"
                                                         >
-                                                            <Volume2 size={16} />
+                                                            <Volume2 size={15} />
                                                         </button>
                                                     )}
                                                     <button
                                                         onClick={() => abrirModalEditar(empleado)}
-                                                        className="inline-flex items-center gap-1 px-3 py-2 bg-cyan-500/10 text-cyan-300 border border-cyan-400/20 rounded-xl hover:bg-cyan-500/20 transition text-sm"
+                                                        className="apple-glass-pill inline-flex items-center gap-1 rounded-full p-2.5 text-sm text-[#F3FAFA] transition"
                                                     >
-                                                        <Edit size={16} />
+                                                        <Edit size={15} />
                                                     </button>
                                                     <button
                                                         onClick={() => eliminarEmpleado(empleado.id)}
-                                                        className="inline-flex items-center gap-1 px-3 py-2 bg-red-900/30 text-red-400 border border-red-600/30 rounded-lg hover:bg-red-900/50 transition text-sm"
+                                                        className="inline-flex items-center gap-1 rounded-full border border-rose-300/35 bg-rose-500/20 p-2.5 text-sm text-rose-100 transition hover:bg-rose-500/35"
                                                     >
-                                                        <UserX size={16} />
+                                                        <UserX size={15} />
                                                     </button>
                                                 </div>
                                             </td>
@@ -529,19 +511,19 @@ export function AdminEmpleados() {
             </div>
 
             {modalAbierto && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-md sm:p-4">
-                    <div className="max-h-[calc(100dvh-1.5rem)] w-full max-w-3xl overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/2 shadow-[0_24px_80px_rgba(0,0,0,0.5)] backdrop-blur-3xl sm:max-h-[calc(100dvh-2rem)]">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E3A42]/45 p-3 backdrop-blur-md sm:p-4">
+                    <div className="apple-glass-sheet max-h-[calc(100dvh-1.5rem)] w-full max-w-3xl overflow-hidden rounded-[2rem] text-[#F3FAFA] sm:max-h-[calc(100dvh-2rem)]">
 
                         {/* Header */}
-                        <div className="flex items-center justify-between border-b border-white/10 px-5 pb-4 pt-5 sm:px-7 sm:pb-5 sm:pt-6">
+                        <div className="flex items-center justify-between border-b border-white/15 px-5 pb-4 pt-5 sm:px-7 sm:pb-5 sm:pt-6">
                             <div>
-                                <h2 className="text-lg font-light text-gray-100 tracking-wide m-0">
+                                <h2 className="m-0 text-lg font-medium tracking-wide text-[#F3FAFA]">
                                     {empleadoEditando ? 'Editar empleado' : 'Nuevo empleado'}
                                 </h2>
                             </div>
                             <button
                                 onClick={cerrarModal}
-                                className="w-8 h-8 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 text-gray-400 hover:text-gray-200 hover:bg-white/10 transition"
+                                className="apple-glass-pill flex h-8 w-8 items-center justify-center rounded-full text-[#F3FAFA] transition"
                             >
                                 <X size={16} />
                             </button>
@@ -552,10 +534,10 @@ export function AdminEmpleados() {
                             <div className="flex max-h-[calc(100dvh-10rem)] flex-col overflow-y-auto lg:max-h-[70vh] lg:flex-row">
 
                                 {/* Columna izquierda — inputs */}
-                                <div className="flex flex-1 flex-col gap-4 border-b border-white/10 px-5 py-5 sm:px-7 lg:border-b-0 lg:border-r">
+                                <div className="flex flex-1 flex-col gap-4 border-b border-white/15 px-5 py-5 sm:px-7 lg:border-b-0 lg:border-r">
 
                                     <div>
-                                        <label className="block text-[11px] uppercase tracking-widest text-gray-500 font-medium mb-1.5">
+                                        <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-widest text-[#F3FAFA]/75">
                                             Nombre completo
                                         </label>
                                         <input
@@ -563,41 +545,41 @@ export function AdminEmpleados() {
                                             value={formData.nombre_completo}
                                             onChange={(e) => setFormData({ ...formData, nombre_completo: e.target.value })}
                                             placeholder="Ej. María López García"
-                                            className="w-full px-3 py-2.5 bg-black/20 border border-white/5 rounded-xl text-white text-sm focus:outline-none focus:border-cyan-400 focus:bg-white/10 shadow-inner transition"
+                                            className="apple-glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm transition"
                                         />
                                     </div>
 
                                     <div className="grid gap-3 sm:grid-cols-2">
                                         <div>
-                                            <label className="block text-[11px] uppercase tracking-widest text-gray-500 font-medium mb-1.5">
+                                            <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-widest text-[#F3FAFA]/75">
                                                 Fecha de ingreso
                                             </label>
                                             <input
                                                 type="date"
                                                 value={formData.fecha_ingreso}
                                                 onChange={(e) => setFormData({ ...formData, fecha_ingreso: e.target.value })}
-                                                className="w-full px-3 py-2.5 bg-black/20 border border-white/5 rounded-xl text-gray-300 text-sm focus:outline-none focus:border-cyan-400 focus:bg-white/10 shadow-inner transition"
+                                                className="apple-glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm transition"
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-[11px] uppercase tracking-widest text-gray-500 font-medium mb-1.5">
+                                            <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-widest text-[#F3FAFA]/75">
                                                 Fecha de nacimiento
                                             </label>
                                             <input
                                                 type="date"
                                                 value={formData.fecha_nacimiento}
                                                 onChange={(e) => setFormData({ ...formData, fecha_nacimiento: e.target.value })}
-                                                className="w-full px-3 py-2.5 bg-black/20 border border-white/5 rounded-xl text-gray-300 text-sm focus:outline-none focus:border-cyan-400 focus:bg-white/10 shadow-inner transition"
+                                                className="apple-glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm transition"
                                             />
                                         </div>
                                     </div>
 
                                     <div>
-                                        <label className="block text-[11px] uppercase tracking-widest text-gray-500 font-medium mb-1.5">Turno</label>
+                                        <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-widest text-[#F3FAFA]/75">Turno</label>
                                         <select
                                             value={formData.turno_id}
                                             onChange={(e) => setFormData({ ...formData, turno_id: e.target.value })}
-                                            className="w-full px-3 py-2.5 bg-black/20 border border-white/5 rounded-xl text-gray-300 text-sm focus:outline-none focus:border-cyan-400 focus:bg-white/10 shadow-inner transition"
+                                            className="apple-glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm transition"
                                         >
                                             <option value="">Sin asignar</option>
                                             {turnos.map((t) => <option key={t.id} value={t.id}>{t.nombre}</option>)}
@@ -605,11 +587,11 @@ export function AdminEmpleados() {
                                     </div>
 
                                     <div>
-                                        <label className="block text-[11px] uppercase tracking-widest text-gray-500 font-medium mb-1.5">Sucursal</label>
+                                        <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-widest text-[#F3FAFA]/75">Sucursal</label>
                                         <select
                                             value={formData.sucursal_id}
                                             onChange={(e) => setFormData({ ...formData, sucursal_id: e.target.value })}
-                                            className="w-full px-3 py-2.5 bg-black/20 border border-white/5 rounded-xl text-gray-300 text-sm focus:outline-none focus:border-cyan-400 focus:bg-white/10 shadow-inner transition"
+                                            className="apple-glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm transition"
                                         >
                                             <option value="">Sin asignar</option>
                                             {sucursales.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}
@@ -617,11 +599,11 @@ export function AdminEmpleados() {
                                     </div>
 
                                     <div>
-                                        <label className="block text-[11px] uppercase tracking-widest text-gray-500 font-medium mb-1.5">Puesto</label>
+                                        <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-widest text-[#F3FAFA]/75">Puesto</label>
                                         <select
                                             value={formData.puesto_id}
                                             onChange={(e) => setFormData({ ...formData, puesto_id: e.target.value })}
-                                            className="w-full px-3 py-2.5 bg-black/20 border border-white/5 rounded-xl text-gray-300 text-sm focus:outline-none focus:border-cyan-400 focus:bg-white/10 shadow-inner transition"
+                                            className="apple-glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm transition"
                                         >
                                             <option value="">Sin asignar</option>
                                             {puestos.filter(p => p.activo).map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
@@ -629,10 +611,10 @@ export function AdminEmpleados() {
                                     </div>
 
                                     <div>
-                                        <label className="block text-[11px] uppercase tracking-widest text-gray-500 font-medium mb-2">Días de descanso</label>
-                                        <div className="grid grid-cols-2 gap-2 rounded-xl border border-white/5 bg-black/20 p-3 shadow-inner sm:grid-cols-3">
+                                        <label className="mb-2 block text-[11px] font-medium uppercase tracking-widest text-[#F3FAFA]/75">Días de descanso</label>
+                                        <div className="grid grid-cols-2 gap-2 rounded-2xl border border-white/18 bg-[#0E3A42]/30 p-3 sm:grid-cols-3">
                                             {DAYS_OF_WEEK.map((day) => (
-                                                <label key={day.value} className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer">
+                                                <label key={day.value} className="flex cursor-pointer items-center gap-2 text-sm text-[#F3FAFA]/90">
                                                     <input
                                                         type="checkbox"
                                                         checked={formData.dia_descanso.includes(day.value)}
@@ -648,17 +630,17 @@ export function AdminEmpleados() {
                                                                 };
                                                             });
                                                         }}
-                                                        className="h-4 w-4 accent-cyan-500"
+                                                        className="h-4 w-4 accent-[#85CED1]"
                                                     />
                                                     <span>{day.label}</span>
                                                 </label>
                                             ))}
                                         </div>
-                                        <p className="mt-2 text-[11px] text-gray-500">Marca uno o varios días según el descanso fijo del empleado.</p>
+                                        <p className="mt-2 text-[11px] text-[#F3FAFA]/65">Marca uno o varios días según el descanso fijo del empleado.</p>
                                     </div>
 
-                                    <div className="space-y-3 border border-white/10 bg-black/20 p-4 shadow-inner rounded-xl">
-                                        <label className="flex items-center gap-3 cursor-pointer">
+                                    <div className="space-y-3 rounded-2xl border border-white/18 bg-[#0E3A42]/30 p-4">
+                                        <label className="flex cursor-pointer items-center gap-3">
                                             <input
                                                 type="checkbox"
                                                 checked={formData.registro_facial_pendiente}
@@ -667,42 +649,32 @@ export function AdminEmpleados() {
                                                     registro_facial_pendiente: e.target.checked,
                                                     registro_facial_horas: e.target.checked ? formData.registro_facial_horas : 48,
                                                 })}
-                                                className="h-4 w-4 accent-cyan-500"
+                                                className="h-4 w-4 accent-[#85CED1]"
                                             />
-                                            <span className="text-sm text-gray-200 font-medium">Registro facial pendiente</span>
+                                            <span className="text-sm font-medium text-[#F3FAFA]">Registro facial pendiente</span>
                                         </label>
 
                                         {formData.registro_facial_pendiente && (
                                             <div>
-                                                <label className="block text-[11px] uppercase tracking-widest text-gray-500 font-medium mb-1.5">Vencimiento</label>
+                                                <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-widest text-[#F3FAFA]/75">Vencimiento</label>
                                                 <select
                                                     value={formData.registro_facial_horas}
                                                     onChange={(e) => setFormData({ ...formData, registro_facial_horas: Number(e.target.value) })}
-                                                    className="w-full px-3 py-2.5 bg-black/20 border border-white/5 rounded-xl text-gray-300 text-sm focus:outline-none focus:border-cyan-400 focus:bg-white/10 shadow-inner transition"
+                                                    className="apple-glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm transition"
                                                 >
                                                     <option value={24}>24 horas</option>
                                                     <option value={48}>48 horas</option>
                                                     <option value={72}>72 horas</option>
                                                 </select>
-                                                <p className="mt-2 text-[11px] text-gray-500">El empleado tendrá este tiempo para registrar su rostro en la sucursal asignada.</p>
+                                                <p className="mt-2 text-[11px] text-[#F3FAFA]/65">El empleado tendrá este tiempo para registrar su rostro en la sucursal asignada.</p>
                                             </div>
                                         )}
                                     </div>
-
-                                    <label className="flex items-center gap-3 px-3 py-2.5 bg-black/20 border border-white/5 rounded-xl shadow-inner cursor-pointer hover:border-cyan-400/30 transition">
-                                        <input
-                                            type="checkbox"
-                                            checked={formData.aplica_bono}
-                                            onChange={(e) => setFormData({ ...formData, aplica_bono: e.target.checked })}
-                                            className="w-4 h-4 accent-cyan-500"
-                                        />
-                                        <span className="text-sm text-gray-300">Elegible para bonos de puntualidad</span>
-                                    </label>
                                 </div>
 
                                 {/* Columna derecha — cámara/foto */}
                                 <div className="flex shrink-0 flex-col gap-3 px-5 py-5 sm:px-7 lg:w-80 lg:px-6">
-                                    <label className="block text-[11px] uppercase tracking-widest text-gray-500 font-medium">
+                                    <label className="block text-[11px] font-medium uppercase tracking-widest text-[#F3FAFA]/75">
                                         Foto del rostro
                                     </label>
 
@@ -711,12 +683,12 @@ export function AdminEmpleados() {
                                             <img
                                                 src={fotoBase64}
                                                 alt="Foto capturada"
-                                                className="w-full aspect-square object-cover rounded-lg border border-white/10"
+                                                className="aspect-square w-full rounded-2xl border border-white/25 object-cover"
                                             />
                                             <button
                                                 type="button"
                                                 onClick={() => { setFotoBase64(null); activarCamara(); }}
-                                                className="w-full py-2 bg-white/5 text-gray-400 border border-white/10 rounded-xl hover:bg-white/10 transition text-sm flex items-center justify-center gap-2"
+                                                className="apple-glass-pill flex w-full items-center justify-center gap-2 rounded-full py-2 text-sm text-[#F3FAFA] transition"
                                             >
                                                 <Camera size={14} />
                                                 Retomar foto
@@ -730,12 +702,12 @@ export function AdminEmpleados() {
                                                 playsInline
                                                 muted
                                                 onCanPlay={(e) => e.target.play()}
-                                                className="w-full aspect-square object-cover rounded-lg border border-white/10 bg-black"
+                                                className="aspect-square w-full rounded-2xl border border-white/25 bg-[#0E3A42] object-cover"
                                             />
                                             <button
                                                 type="button"
                                                 onClick={capturarFoto}
-                                                className="w-full py-2.5 bg-cyan-600 text-white font-medium rounded-xl hover:bg-cyan-500 shadow-lg shadow-cyan-900/20 transition text-sm flex items-center justify-center gap-2"
+                                                className="apple-glass-primary flex w-full items-center justify-center gap-2 rounded-full py-2.5 text-sm font-semibold text-[#F3FAFA] transition"
                                             >
                                                 <Camera size={14} />
                                                 Capturar
@@ -743,7 +715,7 @@ export function AdminEmpleados() {
                                             <button
                                                 type="button"
                                                 onClick={detenerCamara}
-                                                className="w-full py-2 bg-transparent text-gray-500 border border-white/10 rounded-xl hover:bg-white/5 transition text-sm"
+                                                className="apple-glass-pill w-full rounded-full py-2 text-sm text-[#F3FAFA]/85 transition"
                                             >
                                                 Cancelar
                                             </button>
@@ -751,8 +723,8 @@ export function AdminEmpleados() {
                                     ) : (
                                         <div className="flex flex-col gap-3">
                                             {empleadoEditando?.face_id && (
-                                                <div className="p-3 bg-cyan-500/10 border border-cyan-400/20 rounded-xl">
-                                                    <p className="text-cyan-300 text-xs leading-relaxed">
+                                                <div className="rounded-2xl border border-[#85CED1]/35 bg-[#85CED1]/15 p-3">
+                                                    <p className="text-xs leading-relaxed text-[#F3FAFA]">
                                                         Rostro ya registrado. Activa la cámara solo si deseas reemplazarlo.
                                                     </p>
                                                 </div>
@@ -760,11 +732,11 @@ export function AdminEmpleados() {
                                             <button
                                                 type="button"
                                                 onClick={activarCamara}
-                                                className="w-full border border-dashed border-white/10 rounded-xl hover:border-cyan-400/50 bg-black/20 shadow-inner text-slate-500 hover:text-cyan-400 transition flex flex-col items-center justify-center gap-3"
+                                                className="flex w-full flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-white/30 bg-[#0E3A42]/30 text-[#F3FAFA]/75 transition hover:border-[#85CED1] hover:text-white"
                                                 style={{ aspectRatio: '4/3' }}
                                             >
-                                                <Camera size={28} className="opacity-40" />
-                                                <span className="text-xs text-center px-2">Activar cámara</span>
+                                                <Camera size={28} className="opacity-70" />
+                                                <span className="px-2 text-center text-xs">Activar cámara</span>
                                             </button>
                                         </div>
                                     )}
@@ -774,18 +746,18 @@ export function AdminEmpleados() {
                             </div>
 
                             {/* Footer */}
-                            <div className="flex gap-3 border-t border-white/10 px-5 pb-5 pt-4 sm:px-7 sm:pb-6">
+                            <div className="flex gap-3 border-t border-white/15 px-5 pb-5 pt-4 sm:px-7 sm:pb-6">
                                 <button
                                     type="button"
                                     onClick={cerrarModal}
-                                    className="flex-1 py-2.5 bg-white/5 border border-white/10 rounded-xl text-gray-300 text-sm font-medium hover:bg-white/10 transition"
+                                    className="apple-glass-pill flex-1 rounded-full py-2.5 text-sm font-medium text-[#F3FAFA] transition"
                                 >
                                     Cancelar
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={guardando}
-                                    className="flex-2 py-2.5 bg-cyan-600 text-white text-sm font-medium rounded-xl hover:bg-cyan-500 shadow-lg shadow-cyan-900/20 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                                    className="apple-glass-primary flex-2 rounded-full py-2.5 text-sm font-semibold text-[#F3FAFA] transition disabled:cursor-not-allowed disabled:opacity-50"
                                 >
                                     {guardando ? 'Guardando...' : 'Guardar empleado'}
                                 </button>

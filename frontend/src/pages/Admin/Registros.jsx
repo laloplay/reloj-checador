@@ -25,55 +25,55 @@ const CONDICIONES = {
   puntual: {
     label: 'Puntual',
     icon: UserCheck,
-    color: 'text-emerald-300 bg-emerald-500/10 border-emerald-500/20',
+    color: 'text-emerald-100 bg-emerald-500/22 border-emerald-200/35',
     badgeClass: 'badge-puntual',
   },
   retardo: {
     label: 'Retardo',
     icon: AlertTriangle,
-    color: 'text-amber-300 bg-amber-500/10 border-amber-500/20',
+    color: 'text-amber-100 bg-amber-500/24 border-amber-200/35',
     badgeClass: 'badge-retardo',
   },
   falta: {
     label: 'Falta',
     icon: MinusCircle,
-    color: 'text-rose-300 bg-rose-500/10 border-rose-500/20',
+    color: 'text-rose-100 bg-rose-500/24 border-rose-200/35',
     badgeClass: 'badge-falta',
   },
   descanso: {
     label: 'Descanso',
     icon: Calendar,
-    color: 'text-blue-300 bg-blue-500/10 border-blue-500/20',
+    color: 'text-sky-100 bg-sky-500/22 border-sky-200/35',
     badgeClass: 'badge-descanso',
   },
   festivo: {
     label: 'Día festivo',
     icon: CalendarDays,
-    color: 'text-violet-300 bg-violet-500/10 border-violet-500/20',
+    color: 'text-violet-100 bg-violet-500/22 border-violet-200/35',
     badgeClass: 'badge-festivo',
   },
   permiso: {
     label: 'Permiso',
     icon: FileText,
-    color: 'text-orange-300 bg-orange-500/10 border-orange-500/20',
+    color: 'text-orange-100 bg-orange-500/22 border-orange-200/35',
     badgeClass: 'badge-permiso',
   },
   vacaciones: {
     label: 'Vacaciones',
     icon: Plane,
-    color: 'text-cyan-300 bg-cyan-500/10 border-cyan-500/20',
+    color: 'text-[#F3FAFA] bg-[#85CED1]/25 border-[#85CED1]/45',
     badgeClass: 'badge-vacaciones',
   },
   cumpleanos: {
     label: 'Cumpleaños',
     icon: Gift,
-    color: 'text-pink-300 bg-pink-500/10 border-pink-500/20',
+    color: 'text-pink-100 bg-pink-500/22 border-pink-200/35',
     badgeClass: 'badge-cumpleanos',
   },
   futuro: {
     label: 'Futuro',
     icon: null,
-    color: 'text-slate-400 bg-white/5 border-white/10',
+    color: 'text-[#F3FAFA]/80 bg-[#0E3A42]/25 border-[#F3FAFA]/20',
     badgeClass: 'badge-futuro',
   },
 };
@@ -138,49 +138,6 @@ const formatearHorarioTurno = (horaInicio, horaFin) =>
     ? `${formatearHoraAmPm(horaInicio)} – ${formatearHoraAmPm(horaFin)}`
     : 'Sin turno asignado';
 
-const evaluarBonoPeriodo = (item) => {
-  const emp = item?.empleado || {};
-  const est = item?.estadisticas || {};
-  const dias = item?.dias || [];
-
-  const participaBono =
-    emp.aplica_bono !== false &&
-    emp.turno_bono_activo !== false &&
-    est.participa_bono !== false;
-
-  if (!participaBono) {
-    return false;
-  }
-
-  if (typeof est.bono_valido === 'boolean') {
-    return est.bono_valido;
-  }
-
-  const diasEvaluables = dias.filter((dia) => {
-    if (dia.es_futuro) return false;
-    const esSoloNoLaborable =
-      (dia.condiciones || []).every((c) =>
-        ['descanso', 'festivo', 'cumpleanos', 'previo_ingreso'].includes(c.tipo)
-      ) && !dia.hora_entrada;
-    return !esSoloNoLaborable;
-  });
-
-  if (diasEvaluables.length === 0) {
-    return false;
-  }
-
-  // Si el colaborador falla una sola vez en el período (llega sin bono ej. 6:51, o tiene retardo, falta, permiso o vacaciones), el bono queda inválido
-  const falloAlgunDia = diasEvaluables.some(
-    (dia) =>
-      !dia.tiene_bono ||
-      (dia.condiciones || []).some((c) =>
-        ['retardo', 'falta', 'permiso', 'vacaciones'].includes(c.tipo)
-      )
-  );
-
-  return !falloAlgunDia;
-};
-
 function generarDocumentoReporte({
   empleados,
   fechaInicio,
@@ -193,7 +150,6 @@ function generarDocumentoReporte({
   let totalSalidasGlobal = 0;
   let totalRetardosGlobal = 0;
   let totalFaltasGlobal = 0;
-  let totalBonosValidosGlobal = 0;
 
   empleados.forEach((item) => {
     const key = item.empleado.sucursal_id || 'sin-sucursal';
@@ -205,13 +161,10 @@ function generarDocumentoReporte({
     }
     gruposMap.get(key).empleados.push(item);
 
-    const bonoValido = evaluarBonoPeriodo(item);
-
     totalEntradasGlobal += Number(item.estadisticas?.total_entradas || 0);
     totalSalidasGlobal += Number(item.estadisticas?.total_salidas || 0);
     totalRetardosGlobal += Number(item.estadisticas?.total_retardos || 0);
     totalFaltasGlobal += Number(item.estadisticas?.total_faltas || 0);
-    if (bonoValido) totalBonosValidosGlobal += 1;
   });
 
   const grupos = [...gruposMap.values()];
@@ -228,7 +181,6 @@ function generarDocumentoReporte({
           const est = item.estadisticas || {};
           const dias = item.dias || [];
 
-          const bonoValido = evaluarBonoPeriodo(item);
           const totalPuntuales = dias.filter((d) =>
             d.condiciones?.some((c) => c.tipo === 'puntual')
           ).length;
@@ -273,11 +225,6 @@ function generarDocumentoReporte({
               <td class="col-metric">
                 <span class="metric-pill pill-neutral">${totalDescansos}</span>
               </td>
-              <td class="col-metric">
-                <span class="metric-pill ${bonoValido ? 'pill-sage' : 'pill-rose'}">
-                  ${bonoValido ? 'Válido' : 'Inválido'}
-                </span>
-              </td>
             </tr>
           `;
         })
@@ -307,7 +254,6 @@ function generarDocumentoReporte({
                 <th class="col-metric">Retardos</th>
                 <th class="col-metric">Faltas</th>
                 <th class="col-metric">Desc. / Perm.</th>
-                <th class="col-metric">Bono</th>
               </tr>
             </thead>
             <tbody>
@@ -412,7 +358,7 @@ function generarDocumentoReporte({
     /* Barra de Resumen Ejecutivo (Colores bajos) */
     .summary-bar {
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 8px;
       margin-bottom: 12px;
     }
@@ -662,16 +608,6 @@ function generarDocumentoReporte({
         <span class="num num-rose">${totalFaltasGlobal}</span>
         <span class="lbl">Faltas</span>
       </div>
-      <div class="summary-item">
-        <span class="num ${totalBonosValidosGlobal > 0 ? 'num-sage' : 'num-rose'}">${
-          empleados.length === 1
-            ? totalBonosValidosGlobal === 1
-              ? 'Válido'
-              : 'Inválido'
-            : `${totalBonosValidosGlobal} / ${empleados.length}`
-        }</span>
-        <span class="lbl">${empleados.length === 1 ? 'Bono' : 'Bonos Válidos'}</span>
-      </div>
     </section>
 
     ${seccionesHtml}
@@ -692,7 +628,6 @@ function generarDocumentoIndividual({ item, fechaInicio, fechaFin }) {
   const est = item.estadisticas || {};
   const dias = item.dias || [];
 
-  const bonoValidoPeriodo = evaluarBonoPeriodo(item);
   const totalPuntuales = dias.filter((d) =>
     d.condiciones?.some((c) => c.tipo === 'puntual')
   ).length;
@@ -730,13 +665,6 @@ function generarDocumentoIndividual({ item, fechaInicio, fechaFin }) {
           ? dia.condiciones
           : [{ tipo: 'futuro', label: 'Sin registro' }];
 
-      const esNoLaborableSinChecada =
-        dia.es_futuro ||
-        (condiciones.every((c) =>
-          ['descanso', 'festivo', 'cumpleanos', 'previo_ingreso'].includes(c.tipo)
-        ) &&
-          !dia.hora_entrada);
-
       const badgesHtml = condiciones
         .map(
           (c) =>
@@ -751,15 +679,6 @@ function generarDocumentoIndividual({ item, fechaInicio, fechaFin }) {
         .filter(Boolean)
         .join(' · ');
 
-      let bonoDiaHtml;
-      if (esNoLaborableSinChecada) {
-        bonoDiaHtml = '<span class="metric-pill pill-neutral">—</span>';
-      } else if (dia.tiene_bono) {
-        bonoDiaHtml = '<span class="metric-pill pill-sage">Válido</span>';
-      } else {
-        bonoDiaHtml = '<span class="metric-pill pill-rose">Inválido</span>';
-      }
-
       return `
         <tr>
           <td class="col-num">${idx + 1}</td>
@@ -768,7 +687,6 @@ function generarDocumentoIndividual({ item, fechaInicio, fechaFin }) {
           <td>${badgesHtml}</td>
           <td class="col-hora">${escapeHtml(formatearHoraAmPm(dia.hora_entrada) || '--:--')}</td>
           <td class="col-hora">${escapeHtml(formatearHoraAmPm(dia.hora_salida) || '--:--')}</td>
-          <td class="col-metric">${bonoDiaHtml}</td>
           <td class="col-obs">${
             observaciones ? escapeHtml(observaciones) : '<span class="obs-empty">—</span>'
           }</td>
@@ -901,7 +819,7 @@ function generarDocumentoIndividual({ item, fechaInicio, fechaFin }) {
     /* Barra de Resumen Ejecutivo */
     .summary-bar {
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 8px;
       margin-bottom: 12px;
     }
@@ -1184,12 +1102,6 @@ function generarDocumentoIndividual({ item, fechaInicio, fechaFin }) {
         <span class="num num-rose">${est.total_faltas ?? 0}</span>
         <span class="lbl">Faltas</span>
       </div>
-      <div class="summary-item">
-        <span class="num ${bonoValidoPeriodo ? 'num-sage' : 'num-rose'}">${
-          bonoValidoPeriodo ? 'Válido' : 'Inválido'
-        }</span>
-        <span class="lbl">Bono</span>
-      </div>
     </section>
 
     <div class="branch-section">
@@ -1212,7 +1124,6 @@ function generarDocumentoIndividual({ item, fechaInicio, fechaFin }) {
             <th>Estatus / Incidencia</th>
             <th class="col-hora">Entrada</th>
             <th class="col-hora">Salida</th>
-            <th class="col-metric">Bono</th>
             <th>Observaciones</th>
           </tr>
         </thead>
@@ -1239,11 +1150,11 @@ function generarDocumentoIndividual({ item, fechaInicio, fechaFin }) {
 </html>`;
 }
 
-function StatCard({ label, value, color = 'text-white' }) {
+function StatCard({ label, value, color = 'text-[#F3FAFA]' }) {
   return (
-    <div className="rounded-2xl border border-white/5 bg-black/20 p-3.5 text-center shadow-inner">
+    <div className="rounded-2xl border border-[#F3FAFA]/18 bg-[#0E3A42]/24 p-3.5 text-center shadow-inner">
       <p className={`text-2xl font-semibold ${color}`}>{value ?? 0}</p>
-      <p className="mt-1 text-[10px] uppercase tracking-[0.18em] text-slate-400">{label}</p>
+      <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/75">{label}</p>
     </div>
   );
 }
@@ -1252,11 +1163,11 @@ function DiaRow({ dia }) {
   const condicion = dia.condiciones?.[0];
   const config = CONDICIONES[condicion?.tipo] || CONDICIONES.futuro;
   return (
-    <div className="flex flex-col justify-between gap-2.5 rounded-xl border border-white/5 bg-black/20 px-3.5 py-3 shadow-inner sm:flex-row sm:items-center">
+    <div className="flex flex-col justify-between gap-2.5 rounded-2xl border border-[#F3FAFA]/16 bg-[#0E3A42]/22 px-3.5 py-3 shadow-inner sm:flex-row sm:items-center">
       <div className="flex min-w-0 items-center gap-3">
-        <div className="w-11 shrink-0 rounded-xl border border-white/10 bg-white/4 py-1.5 text-center">
-          <strong className="block text-base leading-none text-white">{dia.dia_num}</strong>
-          <span className="mt-0.5 block text-[10px] uppercase tracking-wider text-slate-400">
+        <div className="w-11 shrink-0 rounded-xl border border-[#F3FAFA]/20 bg-[#F3FAFA]/10 py-1.5 text-center">
+          <strong className="block text-base leading-none text-[#F3FAFA]">{dia.dia_num}</strong>
+          <span className="mt-0.5 block text-[10px] uppercase tracking-wider text-[#F3FAFA]/75">
             {dia.dia_semana?.slice(0, 3)}
           </span>
         </div>
@@ -1268,7 +1179,7 @@ function DiaRow({ dia }) {
               <span
                 key={`${item.tipo}-${index}`}
                 title={item.motivo || itemConfig.label}
-                className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium ${itemConfig.color}`}
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium ${itemConfig.color}`}
               >
                 {ItemIcon && <ItemIcon size={13} />}
                 {item.label}
@@ -1278,28 +1189,10 @@ function DiaRow({ dia }) {
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center justify-end gap-3 border-t border-white/5 pt-2 text-xs text-slate-300 sm:border-t-0 sm:pt-0">
-        <span className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 font-mono text-xs text-slate-200">
+      <div className="flex shrink-0 items-center justify-end gap-3 border-t border-[#F3FAFA]/12 pt-2 text-xs text-[#F3FAFA]/85 sm:border-t-0 sm:pt-0">
+        <span className="rounded-full border border-[#F3FAFA]/20 bg-[#0E3A42]/28 px-3 py-1 font-mono text-xs text-[#F3FAFA]">
           {formatearHoraAmPm(dia.hora_entrada) || '--:--'} → {formatearHoraAmPm(dia.hora_salida) || '--:--'}
         </span>
-        {!dia.es_futuro &&
-          !(
-            (dia.condiciones || []).every((c) =>
-              ['descanso', 'festivo', 'cumpleanos', 'previo_ingreso'].includes(c.tipo)
-            ) && !dia.hora_entrada
-          ) && (
-            <span
-              title="Estado del bono de puntualidad del día"
-              className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-medium ${
-                dia.tiene_bono
-                  ? 'border-emerald-400/20 bg-emerald-500/10 text-emerald-300'
-                  : 'border-rose-400/20 bg-rose-500/10 text-rose-300'
-              }`}
-            >
-              <Gift size={13} />
-              {dia.tiene_bono ? 'Bono válido' : 'Bono inválido'}
-            </span>
-          )}
       </div>
     </div>
   );
@@ -1478,15 +1371,12 @@ export function AdminRegistros() {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-slate-950 text-white">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.14),transparent_32%),radial-gradient(circle_at_top_right,rgba(59,130,246,0.18),transparent_30%),radial-gradient(circle_at_bottom,rgba(15,23,42,0.96),rgba(2,6,23,1))]" />
-      <div className="absolute inset-0 opacity-[0.03] bg-[linear-gradient(rgba(255,255,255,0.9)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.9)_1px,transparent_1px)] bg-size-[36px_36px]" />
-
+    <div className="relative min-h-full text-[#F3FAFA]">
       <div className="relative mx-auto flex max-w-7xl flex-col gap-6 px-4 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
         {/* Encabezado */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="mt-3 text-3xl font-medium tracking-tight text-white sm:text-4xl">
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#F3FAFA] drop-shadow-[0_2px_10px_rgba(14,58,66,0.28)] sm:text-4xl">
               Registros
             </h1>
           </div>
@@ -1496,7 +1386,7 @@ export function AdminRegistros() {
               type="button"
               onClick={imprimirReporteGeneral}
               disabled={generandoReporte}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-600 px-4 py-3 text-sm font-medium text-white shadow-lg shadow-cyan-950/30 transition hover:bg-cyan-500 active:scale-[0.99] disabled:opacity-50 sm:w-auto"
+              className="apple-glass-primary inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-[#F3FAFA] disabled:opacity-50 sm:w-auto"
             >
               <Printer size={18} />
               {generandoReporte ? 'Generando documento...' : 'Imprimir reporte'}
@@ -1505,31 +1395,31 @@ export function AdminRegistros() {
         </div>
 
         {/* Panel de Filtros Liquid Glass */}
-        <div className="rounded-3xl border border-white/10 bg-white/4 p-4 shadow-[0_20px_60px_rgba(0,0,0,0.18)] backdrop-blur-xl sm:p-5">
+        <div className="apple-glass-panel rounded-3xl p-4 sm:p-5">
           <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
             {/* Buscador por nombre */}
             <div className="relative md:col-span-5">
-              <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+              <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                 Buscar empleado
               </label>
               <div className="relative">
                 <Search
                   size={17}
-                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#F3FAFA]/70"
                 />
                 <input
                   type="text"
                   value={busquedaNombre}
                   onChange={(e) => setBusquedaNombre(e.target.value)}
                   placeholder="Buscar por nombre..."
-                  className="w-full rounded-xl border border-white/5 bg-black/20 py-2.5 pl-10 pr-9 text-sm text-white placeholder-slate-500 shadow-inner transition focus:border-cyan-400 focus:bg-white/10 focus:outline-none"
+                  className="apple-glass-input w-full rounded-2xl py-2.5 pl-10 pr-9 text-sm"
                 />
                 {busquedaNombre && (
                   <button
                     type="button"
                     onClick={() => setBusquedaNombre('')}
                     aria-label="Limpiar búsqueda"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition hover:bg-white/10 hover:text-white"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#F3FAFA]/75 transition hover:bg-[#F3FAFA]/15 hover:text-[#F3FAFA]"
                   >
                     <X size={15} />
                   </button>
@@ -1539,119 +1429,111 @@ export function AdminRegistros() {
 
             {/* Filtro de sucursal */}
             <div className="md:col-span-3">
-              <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+              <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                 Sucursal
               </label>
               <div className="relative">
                 <Building
                   size={17}
-                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#F3FAFA]/70"
                 />
                 <select
                   value={sucursalFiltro}
                   onChange={(e) => setSucursalFiltro(e.target.value)}
-                  className="w-full rounded-xl border border-white/5 bg-black/20 py-2.5 pl-10 pr-4 text-sm text-white shadow-inner transition focus:border-cyan-400 focus:bg-white/10 focus:outline-none"
+                  className="apple-glass-input w-full rounded-2xl py-2.5 pl-10 pr-4 text-sm"
                 >
-                  <option value="" className="bg-slate-900 text-white">
-                    Todas las sucursales
-                  </option>
+                  <option value="">Todas las sucursales</option>
                   {sucursales.map((sucursal) => (
-                    <option
-                      key={sucursal.id}
-                      value={sucursal.id}
-                      className="bg-slate-900 text-white"
-                    >
+                    <option key={sucursal.id} value={sucursal.id}>
                       {sucursal.nombre}
                     </option>
                   ))}
-                  <option value="sin_asignar" className="bg-slate-900 text-white">
-                    Sin sucursal asignada
-                  </option>
+                  <option value="sin_asignar">Sin sucursal asignada</option>
                 </select>
               </div>
             </div>
 
             {/* Fecha inicio */}
             <div className="md:col-span-2">
-              <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+              <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                 Desde
               </label>
               <input
                 type="date"
                 value={fechaInicio}
                 onChange={(e) => setFechaInicio(e.target.value)}
-                className="w-full rounded-xl border border-white/5 bg-black/20 px-3 py-2.5 text-sm text-white shadow-inner transition focus:border-cyan-400 focus:bg-white/10 focus:outline-none"
+                className="apple-glass-input w-full rounded-2xl px-3 py-2.5 text-sm"
               />
             </div>
 
             {/* Fecha fin */}
             <div className="md:col-span-2">
-              <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+              <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                 Hasta
               </label>
               <input
                 type="date"
                 value={fechaFin}
                 onChange={(e) => setFechaFin(e.target.value)}
-                className="w-full rounded-xl border border-white/5 bg-black/20 px-3 py-2.5 text-sm text-white shadow-inner transition focus:border-cyan-400 focus:bg-white/10 focus:outline-none"
+                className="apple-glass-input w-full rounded-2xl px-3 py-2.5 text-sm"
               />
             </div>
           </div>
 
           {/* Atajos de período */}
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/5 pt-3">
+          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#F3FAFA]/14 pt-3.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] uppercase tracking-wider text-slate-500">
+              <span className="text-[11px] font-medium uppercase tracking-wider text-[#F3FAFA]/70">
                 Período rápido:
               </span>
               <button
                 type="button"
                 onClick={() => aplicarRangoRapido('semana')}
-                className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-slate-300 transition hover:border-cyan-400/30 hover:bg-cyan-500/10 hover:text-cyan-200"
+                className="apple-glass-pill rounded-full px-3 py-1 text-xs font-medium text-[#F3FAFA]"
               >
                 Última semana
               </button>
               <button
                 type="button"
                 onClick={() => aplicarRangoRapido('quincena')}
-                className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-slate-300 transition hover:border-cyan-400/30 hover:bg-cyan-500/10 hover:text-cyan-200"
+                className="apple-glass-pill rounded-full px-3 py-1 text-xs font-medium text-[#F3FAFA]"
               >
                 Últimos 15 días
               </button>
               <button
                 type="button"
                 onClick={() => aplicarRangoRapido('mes')}
-                className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-slate-300 transition hover:border-cyan-400/30 hover:bg-cyan-500/10 hover:text-cyan-200"
+                className="apple-glass-pill rounded-full px-3 py-1 text-xs font-medium text-[#F3FAFA]"
               >
                 Mes actual
               </button>
             </div>
 
-            <span className="text-xs text-slate-400">
-              Mostrando <strong className="text-white">{empleadosFiltrados.length}</strong> de{' '}
+            <span className="text-xs text-[#F3FAFA]/80">
+              Mostrando <strong className="text-[#F3FAFA]">{empleadosFiltrados.length}</strong> de{' '}
               {listaEmpleados.length} empleados
             </span>
           </div>
         </div>
 
         {error && (
-          <div className="rounded-2xl border border-rose-400/20 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
+          <div className="rounded-2xl border border-rose-200/40 bg-rose-500/24 px-4 py-3 text-sm text-rose-50 backdrop-blur-md">
             {error}
           </div>
         )}
 
         {cargando ? (
-          <div className="flex min-h-64 flex-col items-center justify-center rounded-3xl border border-white/10 bg-white/3 p-12 text-center backdrop-blur-xl">
-            <Clock3 className="mb-3 h-10 w-10 animate-spin text-cyan-400" />
-            <p className="text-sm tracking-wide text-slate-300">
+          <div className="apple-glass-panel flex min-h-64 flex-col items-center justify-center rounded-3xl p-12 text-center">
+            <Clock3 className="mb-3 h-10 w-10 animate-spin text-[#85CED1]" />
+            <p className="text-sm tracking-wide text-[#F3FAFA]/85">
               Cargando registros de asistencia...
             </p>
           </div>
         ) : empleadosFiltrados.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-white/10 bg-white/3 px-6 py-16 text-center">
-            <Users className="mx-auto mb-4 text-slate-600" size={34} />
-            <p className="font-medium text-slate-300">No se encontraron registros de empleados</p>
-            <p className="mt-1 text-sm text-slate-500">
+          <div className="apple-glass-panel rounded-3xl px-6 py-16 text-center">
+            <Users className="mx-auto mb-4 text-[#F3FAFA]/55" size={34} />
+            <p className="font-medium text-[#F3FAFA]">No se encontraron registros de empleados</p>
+            <p className="mt-1 text-sm text-[#F3FAFA]/75">
               Prueba ajustando el nombre, la sucursal o el rango de fechas.
             </p>
             {(busquedaNombre || sucursalFiltro) && (
@@ -1661,7 +1543,7 @@ export function AdminRegistros() {
                   setBusquedaNombre('');
                   setSucursalFiltro('');
                 }}
-                className="mt-4 inline-flex items-center gap-2 rounded-xl border border-cyan-400/20 bg-cyan-500/10 px-4 py-2 text-xs font-medium text-cyan-200 transition hover:bg-cyan-500/20"
+                className="apple-glass-pill mt-4 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium text-[#F3FAFA]"
               >
                 Limpiar filtros
               </button>
@@ -1677,14 +1559,14 @@ export function AdminRegistros() {
                 return (
                   <article
                     key={empleado.id}
-                    className="rounded-2xl border border-white/10 bg-white/4 p-4 shadow-lg shadow-black/10 backdrop-blur-xl"
+                    className="apple-glass-panel rounded-2xl p-4"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <h2 className="truncate font-semibold text-white">
+                        <h2 className="truncate font-semibold text-[#F3FAFA]">
                           {empleado.nombre_completo}
                         </h2>
-                        <p className="mt-0.5 text-xs text-slate-400">
+                        <p className="mt-0.5 text-xs text-[#F3FAFA]/75">
                           {empleado.puesto_nombre || 'Sin puesto'} ·{' '}
                           {formatearHorarioTurno(
                             empleado.turno_hora_inicio,
@@ -1692,33 +1574,33 @@ export function AdminRegistros() {
                           )}
                         </p>
                       </div>
-                      <span className="shrink-0 rounded-full border border-cyan-400/20 bg-cyan-500/10 px-2.5 py-1 text-[11px] font-medium text-cyan-200">
+                      <span className="shrink-0 rounded-full border border-[#85CED1]/40 bg-[#17717F]/35 px-2.5 py-1 text-[11px] font-medium text-[#F3FAFA]">
                         {empleado.sucursal_nombre || 'Sin sucursal'}
                       </span>
                     </div>
 
-                    <dl className="mt-4 grid grid-cols-3 gap-2 border-y border-white/5 py-3 text-center text-xs">
-                      <div className="rounded-xl bg-black/20 py-2">
-                        <dt className="text-[10px] uppercase tracking-wider text-slate-500">
+                    <dl className="mt-4 grid grid-cols-3 gap-2 border-y border-[#F3FAFA]/14 py-3 text-center text-xs">
+                      <div className="rounded-xl border border-[#F3FAFA]/14 bg-[#0E3A42]/24 py-2">
+                        <dt className="text-[10px] uppercase tracking-wider text-[#F3FAFA]/70">
                           Entradas
                         </dt>
-                        <dd className="mt-0.5 font-semibold text-emerald-300">
+                        <dd className="mt-0.5 font-semibold text-emerald-200">
                           {estadisticas?.total_entradas ?? 0}
                         </dd>
                       </div>
-                      <div className="rounded-xl bg-black/20 py-2">
-                        <dt className="text-[10px] uppercase tracking-wider text-slate-500">
+                      <div className="rounded-xl border border-[#F3FAFA]/14 bg-[#0E3A42]/24 py-2">
+                        <dt className="text-[10px] uppercase tracking-wider text-[#F3FAFA]/70">
                           Retardos
                         </dt>
-                        <dd className="mt-0.5 font-semibold text-amber-300">
+                        <dd className="mt-0.5 font-semibold text-amber-200">
                           {estadisticas?.total_retardos ?? 0}
                         </dd>
                       </div>
-                      <div className="rounded-xl bg-black/20 py-2">
-                        <dt className="text-[10px] uppercase tracking-wider text-slate-500">
+                      <div className="rounded-xl border border-[#F3FAFA]/14 bg-[#0E3A42]/24 py-2">
+                        <dt className="text-[10px] uppercase tracking-wider text-[#F3FAFA]/70">
                           Faltas
                         </dt>
-                        <dd className="mt-0.5 font-semibold text-rose-300">
+                        <dd className="mt-0.5 font-semibold text-rose-200">
                           {estadisticas?.total_faltas ?? 0}
                         </dd>
                       </div>
@@ -1729,7 +1611,7 @@ export function AdminRegistros() {
                         type="button"
                         onClick={() => imprimirReporteIndividual(item)}
                         disabled={generandoReporte}
-                        className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-300 transition hover:bg-white/10 hover:text-white disabled:opacity-50"
+                        className="apple-glass-pill inline-flex h-10 w-10 items-center justify-center rounded-full text-[#F3FAFA] disabled:opacity-50"
                         title="Imprimir reporte individual"
                       >
                         <Printer size={16} />
@@ -1737,7 +1619,7 @@ export function AdminRegistros() {
                       <button
                         type="button"
                         onClick={() => setEmpleadoModal(item)}
-                        className="inline-flex h-10 items-center gap-2 rounded-xl border border-cyan-400/20 bg-cyan-500/10 px-3 text-sm font-medium text-cyan-100 transition hover:bg-cyan-500/20"
+                        className="apple-glass-primary inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium text-[#F3FAFA]"
                       >
                         <Eye size={16} />
                         <span>Ver</span>
@@ -1749,30 +1631,30 @@ export function AdminRegistros() {
             </div>
 
             {/* Vista Escritorio (Tabla) */}
-            <div className="hidden overflow-hidden rounded-3xl border border-white/10 bg-white/4 shadow-[0_20px_60px_rgba(0,0,0,0.18)] backdrop-blur-xl md:block">
+            <div className="apple-glass-panel hidden overflow-hidden rounded-3xl md:block">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-225 border-collapse">
                   <thead>
-                    <tr className="border-b border-white/10 bg-white/2">
-                      <th className="px-5 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                    <tr className="border-b border-[#F3FAFA]/18 bg-[#0E3A42]/18">
+                      <th className="px-5 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                         Empleado
                       </th>
-                      <th className="px-4 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                      <th className="px-4 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                         Sucursal
                       </th>
-                      <th className="px-4 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                      <th className="px-4 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                         Puesto / Horario
                       </th>
-                      <th className="px-4 py-4 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                      <th className="px-4 py-4 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                         Entradas
                       </th>
-                      <th className="px-4 py-4 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                      <th className="px-4 py-4 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                         Retardos
                       </th>
-                      <th className="px-4 py-4 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                      <th className="px-4 py-4 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                         Faltas
                       </th>
-                      <th className="px-5 py-4 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                      <th className="px-5 py-4 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                         Acciones
                       </th>
                     </tr>
@@ -1784,21 +1666,21 @@ export function AdminRegistros() {
                       return (
                         <tr
                           key={empleado.id}
-                          className="border-b border-white/5 transition hover:bg-cyan-500/5"
+                          className="border-b border-[#F3FAFA]/12 transition hover:bg-[#F3FAFA]/8"
                         >
-                          <td className="px-5 py-4 font-medium text-white">
+                          <td className="px-5 py-4 font-medium text-[#F3FAFA]">
                             {empleado.nombre_completo}
                           </td>
-                          <td className="px-4 py-4 text-sm text-slate-300">
-                            <span className="inline-block rounded-full border border-cyan-400/20 bg-cyan-500/10 px-3 py-1 text-xs font-medium text-cyan-200">
+                          <td className="px-4 py-4 text-sm">
+                            <span className="inline-block rounded-full border border-[#85CED1]/40 bg-[#17717F]/35 px-3 py-1 text-xs font-medium text-[#F3FAFA]">
                               {empleado.sucursal_nombre || 'Sin sucursal'}
                             </span>
                           </td>
-                          <td className="px-4 py-4 text-sm text-slate-400">
-                            <div className="text-slate-300">
+                          <td className="px-4 py-4 text-sm">
+                            <div className="text-[#F3FAFA]/90">
                               {empleado.puesto_nombre || 'Sin puesto'}
                             </div>
-                            <div className="font-mono text-xs text-slate-500">
+                            <div className="font-mono text-xs text-[#F3FAFA]/70">
                               {formatearHorarioTurno(
                                 empleado.turno_hora_inicio,
                                 empleado.turno_hora_fin
@@ -1806,7 +1688,7 @@ export function AdminRegistros() {
                             </div>
                           </td>
                           <td className="px-4 py-4 text-center">
-                            <span className="inline-flex min-w-8 items-center justify-center rounded-full border border-emerald-400/20 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">
+                            <span className="inline-flex min-w-8 items-center justify-center rounded-full border border-emerald-200/35 bg-emerald-500/22 px-2.5 py-0.5 text-xs font-semibold text-emerald-100">
                               {estadisticas?.total_entradas ?? 0}
                             </span>
                           </td>
@@ -1814,8 +1696,8 @@ export function AdminRegistros() {
                             <span
                               className={`inline-flex min-w-8 items-center justify-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
                                 (estadisticas?.total_retardos ?? 0) > 0
-                                  ? 'border-amber-400/20 bg-amber-500/10 text-amber-300'
-                                  : 'border-white/10 bg-white/5 text-slate-400'
+                                  ? 'border-amber-200/35 bg-amber-500/24 text-amber-100'
+                                  : 'border-[#F3FAFA]/20 bg-[#0E3A42]/22 text-[#F3FAFA]/75'
                               }`}
                             >
                               {estadisticas?.total_retardos ?? 0}
@@ -1825,8 +1707,8 @@ export function AdminRegistros() {
                             <span
                               className={`inline-flex min-w-8 items-center justify-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
                                 (estadisticas?.total_faltas ?? 0) > 0
-                                  ? 'border-rose-400/20 bg-rose-500/10 text-rose-300'
-                                  : 'border-white/10 bg-white/5 text-slate-400'
+                                  ? 'border-rose-200/35 bg-rose-500/24 text-rose-100'
+                                  : 'border-[#F3FAFA]/20 bg-[#0E3A42]/22 text-[#F3FAFA]/75'
                               }`}
                             >
                               {estadisticas?.total_faltas ?? 0}
@@ -1838,9 +1720,9 @@ export function AdminRegistros() {
                                 type="button"
                                 onClick={() => setEmpleadoModal(item)}
                                 title="Ver registros"
-                                className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-400/20 bg-cyan-500/10 px-3 py-2 text-xs font-medium text-cyan-300 transition hover:bg-cyan-500/20"
+                                className="apple-glass-pill inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium text-[#F3FAFA]"
                               >
-                                <Eye size={15} />
+                                <Eye size={14} />
                                 <span>Ver</span>
                               </button>
                               <button
@@ -1848,9 +1730,9 @@ export function AdminRegistros() {
                                 onClick={() => imprimirReporteIndividual(item)}
                                 disabled={generandoReporte}
                                 title="Imprimir reporte individual"
-                                className="inline-flex items-center justify-center rounded-xl border border-white/10 bg-white/5 p-2 text-slate-300 transition hover:bg-white/10 hover:text-white disabled:opacity-50"
+                                className="apple-glass-pill inline-flex h-8 w-8 items-center justify-center rounded-full text-[#F3FAFA] disabled:opacity-50"
                               >
-                                <Printer size={15} />
+                                <Printer size={14} />
                               </button>
                             </div>
                           </td>
@@ -1868,26 +1750,26 @@ export function AdminRegistros() {
       {/* Modal Liquid Glass con el detalle de registros del empleado */}
       {empleadoModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-md sm:p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E3A42]/45 p-3 backdrop-blur-md sm:p-4"
           onClick={() => setEmpleadoModal(null)}
         >
           <div
-            className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl flex-col overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/2 shadow-[0_24px_80px_rgba(0,0,0,0.5)] backdrop-blur-3xl sm:max-h-[calc(100dvh-2rem)]"
+            className="apple-glass-sheet flex max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl flex-col overflow-hidden rounded-[2rem] sm:max-h-[calc(100dvh-2rem)]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header del modal */}
-            <div className="flex items-start justify-between gap-3 border-b border-white/10 px-5 pb-4 pt-5 sm:px-7 sm:pb-5 sm:pt-6">
+            <div className="flex items-start justify-between gap-3 border-b border-[#F3FAFA]/16 px-5 pb-4 pt-5 sm:px-7 sm:pb-5 sm:pt-6">
               <div className="min-w-0">
-                <p className="mb-0.5 text-[11px] font-medium uppercase tracking-widest text-gray-500">
+                <p className="mb-0.5 text-[11px] font-semibold uppercase tracking-widest text-[#85CED1]">
                   {empleadoModal.empleado.sucursal_nombre || 'Sin sucursal'} ·{' '}
                   {formatearFecha(fechaInicio)} → {formatearFecha(fechaFin)}
                 </p>
-                <h2 className="m-0 truncate text-lg font-light tracking-wide text-gray-100 sm:text-xl">
+                <h2 className="m-0 truncate text-lg font-semibold tracking-tight text-[#F3FAFA] sm:text-xl">
                   {empleadoModal.empleado.nombre_completo}
                 </h2>
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-xs text-[#F3FAFA]/75">
                   {empleadoModal.empleado.puesto_nombre || 'Sin puesto'} · Horario:{' '}
-                  <span className="font-mono text-slate-300">
+                  <span className="font-mono text-[#F3FAFA]">
                     {formatearHorarioTurno(
                       empleadoModal.empleado.turno_hora_inicio,
                       empleadoModal.empleado.turno_hora_fin
@@ -1898,43 +1780,34 @@ export function AdminRegistros() {
               <button
                 type="button"
                 onClick={() => setEmpleadoModal(null)}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-gray-400 transition hover:bg-white/10 hover:text-gray-200"
+                className="apple-glass-pill flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#F3FAFA]"
               >
                 <X size={16} />
               </button>
             </div>
 
             {/* Cuerpo del modal */}
-            <div className="flex flex-col gap-4 overflow-y-auto px-5 py-5 sm:px-7">
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+            <div className="custom-scrollbar flex flex-col gap-4 overflow-y-auto px-5 py-5 sm:px-7">
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                 <StatCard
                   label="Entradas"
                   value={empleadoModal.estadisticas?.total_entradas}
-                  color="text-emerald-300"
+                  color="text-emerald-200"
                 />
                 <StatCard
                   label="Salidas"
                   value={empleadoModal.estadisticas?.total_salidas}
-                  color="text-cyan-300"
+                  color="text-[#85CED1]"
                 />
                 <StatCard
                   label="Retardos"
                   value={empleadoModal.estadisticas?.total_retardos}
-                  color="text-amber-300"
+                  color="text-amber-200"
                 />
                 <StatCard
                   label="Faltas"
                   value={empleadoModal.estadisticas?.total_faltas}
-                  color="text-rose-300"
-                />
-                <StatCard
-                  label="Bono"
-                  value={evaluarBonoPeriodo(empleadoModal).etiqueta}
-                  color={
-                    evaluarBonoPeriodo(empleadoModal).valido
-                      ? 'text-emerald-300'
-                      : 'text-rose-300'
-                  }
+                  color="text-rose-200"
                 />
               </div>
 
@@ -1946,11 +1819,11 @@ export function AdminRegistros() {
             </div>
 
             {/* Footer del modal */}
-            <div className="flex gap-3 border-t border-white/10 px-5 pb-5 pt-4 sm:px-7 sm:pb-6">
+            <div className="flex gap-3 border-t border-[#F3FAFA]/16 px-5 pb-5 pt-4 sm:px-7 sm:pb-6">
               <button
                 type="button"
                 onClick={() => setEmpleadoModal(null)}
-                className="w-full rounded-xl border border-white/10 bg-white/5 py-2.5 text-sm font-medium text-gray-300 transition hover:bg-white/10"
+                className="apple-glass-pill w-full rounded-full py-2.5 text-sm font-medium text-[#F3FAFA]"
               >
                 Cerrar
               </button>
@@ -1958,7 +1831,7 @@ export function AdminRegistros() {
                 type="button"
                 onClick={() => imprimirReporteIndividual(empleadoModal)}
                 disabled={generandoReporte}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-600 py-2.5 text-sm font-medium text-white shadow-lg shadow-cyan-950/30 transition hover:bg-cyan-500 disabled:opacity-50"
+                className="apple-glass-primary inline-flex w-full items-center justify-center gap-2 rounded-full py-2.5 text-sm font-semibold text-[#F3FAFA] disabled:opacity-50"
               >
                 <Printer size={16} />
                 <span>{generandoReporte ? 'Generando...' : 'Imprimir reporte'}</span>

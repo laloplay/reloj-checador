@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS turnos (
   duracion_horas NUMERIC(4,2) NOT NULL CHECK (duracion_horas > 0 AND duracion_horas <= 24),
   minutos_bono INTEGER NOT NULL DEFAULT 10 CHECK (minutos_bono >= 0),
   bono_activo BOOLEAN NOT NULL DEFAULT TRUE,
+  minutos_anticipacion INTEGER CHECK (minutos_anticipacion IS NULL OR minutos_anticipacion BETWEEN 0 AND 240),
   activo BOOLEAN NOT NULL DEFAULT TRUE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   sucursal_id UUID REFERENCES sucursales(id) ON DELETE SET NULL
@@ -82,6 +83,8 @@ CREATE TABLE IF NOT EXISTS empleados (
 
 -- Compatibilidad para instalaciones creadas con versiones anteriores del esquema.
 ALTER TABLE turnos ADD COLUMN IF NOT EXISTS hora_fin TIME;
+ALTER TABLE turnos ADD COLUMN IF NOT EXISTS minutos_anticipacion INTEGER
+  CHECK (minutos_anticipacion IS NULL OR minutos_anticipacion BETWEEN 0 AND 240);
 -- Si la columna 'hora_fin' acaba de ser añadida, poblamos los valores para registros existentes.
 DO $$
 BEGIN

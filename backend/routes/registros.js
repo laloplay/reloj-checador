@@ -51,7 +51,6 @@ router.get('/', async (req, res) => {
         c.tipo,
         c.timestamp,
         c.turno_id,
-        c.tiene_bono,
         c.es_retardo,
         c.minutos_diferencia,
         c.confianza_facial,
@@ -59,15 +58,13 @@ router.get('/', async (req, res) => {
         COALESCE(c.sucursal_id, e.sucursal_id, t.sucursal_id) AS sucursal_id,
         e.nombre_completo AS empleado_nombre_completo,
         e.activo AS empleado_activo,
-        e.aplica_bono AS empleado_aplica_bono,
         p.nombre AS puesto_nombre,
         p.salario_base AS puesto_salario_base,
         t.nombre AS turno_nombre,
         t.hora_inicio AS turno_hora_inicio,
         t.hora_fin AS turno_hora_fin,
         t.duracion_horas AS turno_duracion_horas,
-        t.minutos_bono AS turno_minutos_bono,
-        t.bono_activo AS turno_bono_activo,
+        t.minutos_anticipacion AS turno_minutos_anticipacion,
         s.nombre AS sucursal_nombre,
         s.direccion AS sucursal_direccion
        FROM checadas c
@@ -104,13 +101,11 @@ router.get('/por-sucursal', async (req, res) => {
          e.id,
          e.nombre_completo,
          e.dia_descanso,
-         e.aplica_bono,
          p.nombre AS puesto_nombre,
          t.nombre AS turno_nombre,
          t.hora_inicio AS turno_hora_inicio,
          t.hora_fin AS turno_hora_fin,
-         t.minutos_bono AS turno_minutos_bono,
-         t.bono_activo AS turno_bono_activo,
+         t.minutos_anticipacion AS turno_minutos_anticipacion,
          s.id AS sucursal_id,
          s.nombre AS sucursal_nombre
        FROM empleados e
@@ -147,33 +142,27 @@ router.get('/por-sucursal', async (req, res) => {
       const {
         id,
         nombre_completo,
-        aplica_bono,
         puesto_nombre,
         turno_nombre,
         turno_hora_inicio,
         turno_hora_fin,
-        turno_minutos_bono,
-        turno_bono_activo,
+        turno_minutos_anticipacion,
       } = empleado;
 
       grupos.get(sucursalKey).empleados.push({
         empleado: {
           id,
           nombre_completo,
-          aplica_bono,
           puesto_nombre,
           turno_nombre,
           turno_hora_inicio,
           turno_hora_fin,
-          turno_minutos_bono,
-          turno_bono_activo,
+          turno_minutos_anticipacion,
           sucursal_id: empleado.sucursal_id,
           sucursal_nombre: empleado.sucursal_nombre,
         },
         estadisticas: calendario.estadisticas,
         dias: calendario.dias,
-        bono_primera_quincena: calendario.bono_primera_quincena,
-        bono_segunda_quincena: calendario.bono_segunda_quincena,
       });
     }
 
@@ -209,7 +198,6 @@ router.get('/estadisticas/:empleado_id', async (req, res) => {
            COALESCE(COUNT(*) FILTER (WHERE tipo = 'entrada'), 0)::int AS total_entradas,
            COALESCE(COUNT(*) FILTER (WHERE tipo = 'salida'), 0)::int AS total_salidas,
            COALESCE(COUNT(*) FILTER (WHERE es_retardo), 0)::int AS total_retardos,
-           COALESCE(COUNT(*) FILTER (WHERE tiene_bono), 0)::int AS total_bonos,
            COALESCE(COUNT(DISTINCT DATE(timestamp)) FILTER (WHERE tipo = 'entrada'), 0)::int AS dias_con_entrada
          FROM checadas
          WHERE empleado_id = $1
@@ -220,7 +208,6 @@ router.get('/estadisticas/:empleado_id', async (req, res) => {
          COALESCE(checadas_periodo.total_entradas, 0)::int AS total_entradas,
          COALESCE(checadas_periodo.total_salidas, 0)::int AS total_salidas,
          COALESCE(checadas_periodo.total_retardos, 0)::int AS total_retardos,
-         COALESCE(checadas_periodo.total_bonos, 0)::int AS total_bonos,
          GREATEST(
            COALESCE(dias_laborables.total, 0) - COALESCE(checadas_periodo.dias_con_entrada, 0),
            0
@@ -240,7 +227,6 @@ router.get('/estadisticas/:empleado_id', async (req, res) => {
       total_entradas: rows[0]?.total_entradas || 0,
       total_salidas: rows[0]?.total_salidas || 0,
       total_retardos: rows[0]?.total_retardos || 0,
-      total_bonos: rows[0]?.total_bonos || 0,
       total_faltas: rows[0]?.total_faltas || 0,
       dias_laborables: rows[0]?.dias_laborables || 0,
     });

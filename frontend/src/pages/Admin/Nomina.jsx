@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
-  Award,
   Building,
   Calendar,
   CalendarDays,
-  CheckCircle2,
   Clock3,
   DollarSign,
   Eye,
@@ -26,58 +24,56 @@ import { useAlert } from '../../context/AlertContext';
 
 const LOGO_URL = 'https://i.postimg.cc/wvfqWVVS/LGO-SVG.png';
 
-const STORAGE_BONO_KEY = 'unifam_nomina_bono_config_v1';
-
 const CONDICIONES = {
   puntual: {
     label: 'Puntual',
     icon: UserCheck,
-    color: 'text-emerald-300 bg-emerald-500/10 border-emerald-500/20',
+    color: 'text-emerald-100 bg-emerald-500/22 border-emerald-200/35',
   },
   retardo: {
     label: 'Retardo',
     icon: AlertTriangle,
-    color: 'text-amber-300 bg-amber-500/10 border-amber-500/20',
+    color: 'text-amber-100 bg-amber-500/24 border-amber-200/35',
   },
   falta: {
     label: 'Falta',
     icon: MinusCircle,
-    color: 'text-rose-300 bg-rose-500/10 border-rose-500/20',
+    color: 'text-rose-100 bg-rose-500/24 border-rose-200/35',
   },
   descanso: {
     label: 'Descanso',
     icon: Calendar,
-    color: 'text-blue-300 bg-blue-500/10 border-blue-500/20',
+    color: 'text-sky-100 bg-sky-500/22 border-sky-200/35',
   },
   festivo: {
     label: 'Día festivo',
     icon: CalendarDays,
-    color: 'text-violet-300 bg-violet-500/10 border-violet-500/20',
+    color: 'text-violet-100 bg-violet-500/22 border-violet-200/35',
   },
   permiso: {
     label: 'Permiso',
     icon: FileText,
-    color: 'text-orange-300 bg-orange-500/10 border-orange-500/20',
+    color: 'text-orange-100 bg-orange-500/22 border-orange-200/35',
   },
   vacaciones: {
     label: 'Vacaciones',
     icon: Plane,
-    color: 'text-cyan-300 bg-cyan-500/10 border-cyan-500/20',
+    color: 'text-[#F3FAFA] bg-[#85CED1]/25 border-[#85CED1]/45',
   },
   cumpleanos: {
     label: 'Cumpleaños',
     icon: Gift,
-    color: 'text-pink-300 bg-pink-500/10 border-pink-500/20',
+    color: 'text-pink-100 bg-pink-500/22 border-pink-200/35',
   },
   previo_ingreso: {
     label: 'Previo a ingreso',
     icon: null,
-    color: 'text-slate-400 bg-white/5 border-white/10',
+    color: 'text-[#F3FAFA]/80 bg-[#0E3A42]/25 border-[#F3FAFA]/20',
   },
   futuro: {
     label: 'Futuro',
     icon: null,
-    color: 'text-slate-400 bg-white/5 border-white/10',
+    color: 'text-[#F3FAFA]/80 bg-[#0E3A42]/25 border-[#F3FAFA]/20',
   },
 };
 
@@ -141,101 +137,18 @@ const formatearHorarioTurno = (horaInicio, horaFin) => {
   return `${inicio} – ${fin}`;
 };
 
-const esDiaLaboralParaBono = (dia) => {
-  const tipos = (dia?.condiciones || []).map((c) => c.tipo);
-  if (tipos.length === 0) return false;
-  if (tipos.some((t) => ['previo_ingreso', 'futuro', 'descanso', 'festivo'].includes(t))) {
-    return false;
-  }
-  if (tipos.every((t) => t === 'cumpleanos')) {
-    return false;
-  }
-  return true;
-};
-
-const evaluarBonoEstrictoEmpleado = (emp) => {
-  if (emp?.aplica_bono === false) {
-    return {
-      valido: false,
-      motivo: 'Inválido · No participa en bono (turno o colaborador con bono inactivo)',
-    };
-  }
-
-  const dias = emp?.dias || [];
-  let diasEvaluables = 0;
-  let diasFalladosBono = 0;
-
-  for (const dia of dias) {
-    const tipos = (dia?.condiciones || []).map((c) => c.tipo);
-    if (tipos.some((t) => ['previo_ingreso', 'futuro'].includes(t))) continue;
-
-    if (tipos.some((t) => ['retardo', 'falta', 'permiso', 'vacaciones'].includes(t))) {
-      diasEvaluables++;
-      diasFalladosBono++;
-      continue;
-    }
-
-    if (tipos.some((t) => ['descanso', 'festivo'].includes(t))) continue;
-    if (tipos.every((t) => t === 'cumpleanos')) continue;
-
-    diasEvaluables++;
-    if (!dia.tiene_bono) {
-      diasFalladosBono++;
-    }
-  }
-
-  if (diasEvaluables === 0) {
-    return {
-      valido: false,
-      motivo: 'Inválido · Sin días laborados evaluables en el período',
-    };
-  }
-
-  if (diasFalladosBono > 0 || (emp?.faltas || 0) > 0 || (emp?.retardos || 0) > 0) {
-    const motivos = [];
-    if ((emp?.faltas || 0) > 0) motivos.push(`${emp.faltas} falta(s)`);
-    if ((emp?.retardos || 0) > 0) motivos.push(`${emp.retardos} retardo(s)`);
-    if ((emp?.dias_vacaciones || 0) + (emp?.dias_permiso || 0) > 0) {
-      motivos.push(`${(emp?.dias_vacaciones || 0) + (emp?.dias_permiso || 0)} permiso/vacación`);
-    }
-    const llegadasFueraMargen = Math.max(
-      0,
-      (emp?.dias_trabajados || 0) - (emp?.bonos_diarios || 0) - (emp?.retardos || 0)
-    );
-    if (llegadasFueraMargen > 0) {
-      motivos.push(`${llegadasFueraMargen} llegada(s) fuera del margen de bono`);
-    }
-    if (motivos.length === 0) {
-      motivos.push(`${diasFalladosBono} día(s) sin cumplir horario de bono`);
-    }
-    return {
-      valido: false,
-      motivo: `Inválido · ${motivos.join(', ')}`,
-    };
-  }
-
-  return {
-    valido: true,
-    motivo: 'Válido · Cumplió horario de bono en todos sus días laborables del período',
-  };
-};
-
 function generarDocumentoNominaGeneral({
   empleados,
   periodo,
   sucursalNombre,
   busquedaNombre,
-  bonoModo,
-  bonoValor,
 }) {
   const gruposMap = new Map();
   let totalBaseGlobal = 0;
   let totalDescuentoGlobal = 0;
-  let totalBonoGlobal = 0;
   let totalAjusteGlobal = 0;
   let totalNetoGlobal = 0;
   let totalFaltasGlobal = 0;
-  let totalAcreedoresBono = 0;
 
   empleados.forEach((emp) => {
     const key = emp.sucursal_id || 'sin-sucursal';
@@ -245,7 +158,7 @@ function generarDocumentoNominaGeneral({
         empleados: [],
         subtotalBase: 0,
         subtotalDescuento: 0,
-        subtotalBono: 0,
+        subtotalAjuste: 0,
         subtotalNeto: 0,
       });
     }
@@ -253,18 +166,14 @@ function generarDocumentoNominaGeneral({
     grupo.empleados.push(emp);
     grupo.subtotalBase = round2(grupo.subtotalBase + emp.salario_base);
     grupo.subtotalDescuento = round2(grupo.subtotalDescuento + emp.descuento);
-    grupo.subtotalBono = round2(grupo.subtotalBono + emp.monto_bono + (emp.ajuste_manual || 0));
+    grupo.subtotalAjuste = round2(grupo.subtotalAjuste + (emp.ajuste_manual || 0));
     grupo.subtotalNeto = round2(grupo.subtotalNeto + emp.salario_neto);
 
     totalBaseGlobal = round2(totalBaseGlobal + emp.salario_base);
     totalDescuentoGlobal = round2(totalDescuentoGlobal + emp.descuento);
-    totalBonoGlobal = round2(totalBonoGlobal + emp.monto_bono);
     totalAjusteGlobal = round2(totalAjusteGlobal + (emp.ajuste_manual || 0));
     totalNetoGlobal = round2(totalNetoGlobal + emp.salario_neto);
     totalFaltasGlobal += Number(emp.faltas || 0);
-    if (emp.acreedor_bono_efectivo && emp.monto_bono > 0) {
-      totalAcreedoresBono++;
-    }
   });
 
   const grupos = [...gruposMap.values()];
@@ -272,13 +181,6 @@ function generarDocumentoNominaGeneral({
     dateStyle: 'medium',
     timeStyle: 'short',
   });
-
-  const descripcionBono =
-    bonoModo === 'porcentaje'
-      ? `${Number(bonoValor) || 0}% sobre sueldo del período`
-      : bonoModo === 'fijo'
-        ? `${formatCurrency(bonoValor)} fijos por período`
-        : 'Sin bono económico activo';
 
   const seccionesHtml = grupos
     .map((grupo) => {
@@ -308,11 +210,14 @@ function generarDocumentoNominaGeneral({
               <td class="col-money ${emp.descuento > 0 ? 'txt-rose' : 'txt-muted'}">
                 ${emp.descuento > 0 ? `- ${escapeHtml(formatCurrency(emp.descuento))}` : formatCurrency(0)}
               </td>
-              <td class="col-money ${emp.monto_bono > 0 ? 'txt-blue' : 'txt-muted'}">
-                <div>${emp.monto_bono > 0 ? `+ ${escapeHtml(formatCurrency(emp.monto_bono))}` : formatCurrency(0)}</div>
-                <span class="metric-pill ${emp.acreedor_bono_efectivo ? 'pill-sage' : 'pill-rose'}" style="margin-top:2px;font-size:7.5px;padding:1px 4px;">
-                  ${emp.acreedor_bono_efectivo ? 'Válido' : 'Inválido'}
-                </span>
+              <td class="col-money ${emp.ajuste_manual > 0 ? 'txt-blue' : emp.ajuste_manual < 0 ? 'txt-rose' : 'txt-muted'}">
+                ${
+                  emp.ajuste_manual > 0
+                    ? `+ ${escapeHtml(formatCurrency(emp.ajuste_manual))}`
+                    : emp.ajuste_manual < 0
+                      ? `- ${escapeHtml(formatCurrency(Math.abs(emp.ajuste_manual)))}`
+                      : formatCurrency(0)
+                }
               </td>
               <td class="col-money col-neto">${escapeHtml(formatCurrency(emp.salario_neto))}</td>
               <td class="col-firma"></td>
@@ -345,7 +250,7 @@ function generarDocumentoNominaGeneral({
                 <th class="col-metric">Faltas</th>
                 <th class="col-money">Sueldo Período</th>
                 <th class="col-money">Desc. Faltas</th>
-                <th class="col-money">Bono Punt.</th>
+                <th class="col-money">Ajuste</th>
                 <th class="col-money">Neto a Pagar</th>
                 <th class="col-firma">Firma de Recibido</th>
               </tr>
@@ -362,10 +267,12 @@ function generarDocumentoNominaGeneral({
                     ? `- ${escapeHtml(formatCurrency(grupo.subtotalDescuento))}`
                     : formatCurrency(0)
                 }</td>
-                <td class="col-money txt-blue">${
-                  grupo.subtotalBono > 0
-                    ? `+ ${escapeHtml(formatCurrency(grupo.subtotalBono))}`
-                    : formatCurrency(0)
+                <td class="col-money ${grupo.subtotalAjuste > 0 ? 'txt-blue' : grupo.subtotalAjuste < 0 ? 'txt-rose' : 'txt-muted'}">${
+                  grupo.subtotalAjuste > 0
+                    ? `+ ${escapeHtml(formatCurrency(grupo.subtotalAjuste))}`
+                    : grupo.subtotalAjuste < 0
+                      ? `- ${escapeHtml(formatCurrency(Math.abs(grupo.subtotalAjuste)))}`
+                      : formatCurrency(0)
                 }</td>
                 <td class="col-money col-neto">${escapeHtml(formatCurrency(grupo.subtotalNeto))}</td>
                 <td></td>
@@ -466,7 +373,7 @@ function generarDocumentoNominaGeneral({
 
     .summary-bar {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 8px;
       margin-bottom: 12px;
     }
@@ -704,7 +611,7 @@ function generarDocumentoNominaGeneral({
         <div class="brand-divider"></div>
         <div class="doc-title-block">
           <h1>Reporte Ejecutivo de Nómina</h1>
-          <p>Concentrado de percepciones, descuentos por faltas y bono de puntualidad</p>
+          <p>Concentrado de percepciones, descuentos por faltas y ajustes del período</p>
         </div>
       </div>
       <div class="doc-meta">
@@ -712,7 +619,6 @@ function generarDocumentoNominaGeneral({
           formatearFecha(periodo?.fin)
         )} (${escapeHtml(periodo?.dias_base_pago || 15)} días base)</div>
         <div><strong>Sucursal:</strong> ${escapeHtml(sucursalNombre)}</div>
-        <div><strong>Regla Bono:</strong> ${escapeHtml(descripcionBono)}</div>
         ${busquedaNombre ? `<div><strong>Filtro:</strong> "${escapeHtml(busquedaNombre)}"</div>` : ''}
         <div><strong>Emisión:</strong> ${escapeHtml(fechaEmision)}</div>
       </div>
@@ -730,10 +636,6 @@ function generarDocumentoNominaGeneral({
       <div class="summary-item">
         <span class="num num-rose">- ${escapeHtml(formatCurrency(totalDescuentoGlobal))}</span>
         <span class="lbl">Descuentos (${totalFaltasGlobal} ${totalFaltasGlobal === 1 ? 'falta' : 'faltas'})</span>
-      </div>
-      <div class="summary-item">
-        <span class="num num-blue">+ ${escapeHtml(formatCurrency(totalBonoGlobal + totalAjusteGlobal))}</span>
-        <span class="lbl">Bonos (${totalAcreedoresBono} ${totalAcreedoresBono === 1 ? 'acreedor' : 'acreedores'})</span>
       </div>
       <div class="summary-item highlight">
         <span class="num num-sage">${escapeHtml(formatCurrency(totalNetoGlobal))}</span>
@@ -766,18 +668,13 @@ function generarDocumentoNominaGeneral({
 </html>`;
 }
 
-function generarReciboNominaIndividual({ emp, periodo, bonoModo, bonoValor }) {
+function generarReciboNominaIndividual({ emp, periodo }) {
   const fechaEmision = new Date().toLocaleString('es-MX', {
     dateStyle: 'medium',
     timeStyle: 'short',
   });
 
   const horario = formatearHorarioTurno(emp.turno_hora_inicio, emp.turno_hora_fin);
-
-  const etiquetaBono =
-    bonoModo === 'porcentaje'
-      ? `Bono de Puntualidad (${Number(bonoValor) || 0}%)`
-      : 'Bono de Puntualidad';
 
   const getPillClassByTipo = (tipo) => {
     switch (tipo) {
@@ -815,13 +712,6 @@ function generarReciboNominaIndividual({ emp, periodo, bonoModo, bonoValor }) {
         .join(' ');
 
       const esFalta = condiciones.some((c) => c.tipo === 'falta');
-      const evaluableBono = esDiaLaboralParaBono(dia);
-      const bonoDiaValido = Boolean(
-        evaluableBono &&
-          emp.aplica_bono !== false &&
-          dia.tiene_bono &&
-          !condiciones.some((c) => ['retardo', 'falta', 'permiso', 'vacaciones'].includes(c.tipo))
-      );
 
       return `
         <tr>
@@ -831,15 +721,6 @@ function generarReciboNominaIndividual({ emp, periodo, bonoModo, bonoValor }) {
           <td>${badgesHtml}</td>
           <td class="col-hora">${escapeHtml(formatearHoraAmPm(dia.hora_entrada) || '--:--')}</td>
           <td class="col-hora">${escapeHtml(formatearHoraAmPm(dia.hora_salida) || '--:--')}</td>
-          <td class="col-bono">
-            ${
-              evaluableBono
-                ? `<span class="status-badge ${bonoDiaValido ? 'pill-sage' : 'pill-rose'}">${
-                    bonoDiaValido ? 'Válido' : 'Inválido'
-                  }</span>`
-                : '<span class="txt-muted">—</span>'
-            }
-          </td>
           <td class="col-money ${esFalta ? 'txt-rose' : 'txt-muted'}">
             ${esFalta ? `- ${escapeHtml(formatCurrency(emp.salario_diario))}` : '—'}
           </td>
@@ -849,7 +730,7 @@ function generarReciboNominaIndividual({ emp, periodo, bonoModo, bonoValor }) {
     .join('');
 
   const totalPercepciones = round2(
-    emp.salario_base + emp.monto_bono + (emp.ajuste_manual > 0 ? emp.ajuste_manual : 0)
+    emp.salario_base + (emp.ajuste_manual > 0 ? emp.ajuste_manual : 0)
   );
   const totalDeducciones = round2(
     emp.descuento + (emp.ajuste_manual < 0 ? Math.abs(emp.ajuste_manual) : 0)
@@ -1102,7 +983,6 @@ function generarReciboNominaIndividual({ emp, periodo, bonoModo, bonoValor }) {
     .col-fecha { width: 82px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-weight: 600; }
     .col-dia { width: 80px; text-transform: capitalize; color: #475569; }
     .col-hora { width: 82px; text-align: center !important; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; white-space: nowrap; }
-    .col-bono { width: 72px; text-align: center !important; white-space: nowrap; }
     .col-money { width: 88px; text-align: right !important; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
     .txt-rose { color: #8a434d !important; font-weight: 600; }
     .txt-blue { color: #3b5975 !important; font-weight: 600; }
@@ -1204,18 +1084,6 @@ function generarReciboNominaIndividual({ emp, periodo, bonoModo, bonoValor }) {
           <span>Sueldo base del período (${escapeHtml(emp.dias_base_pago)} días)</span>
           <span class="pay-amount">${escapeHtml(formatCurrency(emp.salario_base))}</span>
         </div>
-        <div class="pay-row">
-          <span>
-            ${escapeHtml(etiquetaBono)} ·
-            <strong class="${emp.acreedor_bono_efectivo ? 'txt-blue' : 'txt-rose'}">${
-              emp.acreedor_bono_efectivo ? 'Válido' : 'Inválido'
-            }</strong>
-            <span style="color:#64748b;font-size:9px;">(${escapeHtml(emp.motivo_bono)})</span>
-          </span>
-          <span class="pay-amount ${emp.monto_bono > 0 ? 'txt-blue' : 'txt-muted'}">
-            ${emp.monto_bono > 0 ? `+ ${escapeHtml(formatCurrency(emp.monto_bono))}` : formatCurrency(0)}
-          </span>
-        </div>
         ${
           emp.ajuste_manual > 0
             ? `<div class="pay-row">
@@ -1281,7 +1149,6 @@ function generarReciboNominaIndividual({ emp, periodo, bonoModo, bonoValor }) {
             <th>Estatus / Incidencia</th>
             <th class="col-hora">Entrada</th>
             <th class="col-hora">Salida</th>
-            <th class="col-bono">Bono</th>
             <th class="col-money">Impacto</th>
           </tr>
         </thead>
@@ -1319,26 +1186,7 @@ export function AdminNomina() {
   const [busquedaNombre, setBusquedaNombre] = useState('');
   const [sucursales, setSucursales] = useState([]);
 
-  // Configuración del Bono de Puntualidad (persistida en localStorage)
-  const [bonoConfig, setBonoConfig] = useState(() => {
-    try {
-      const guardado = localStorage.getItem(STORAGE_BONO_KEY);
-      if (guardado) {
-        const parsed = JSON.parse(guardado);
-        return {
-          modo: ['porcentaje', 'fijo', 'ninguno'].includes(parsed.modo)
-            ? parsed.modo
-            : 'porcentaje',
-          valor: parsed.valor !== undefined ? String(parsed.valor) : '10',
-        };
-      }
-    } catch {
-      // Ignorar errores de lectura de localStorage
-    }
-    return { modo: 'porcentaje', valor: '10' };
-  });
-
-  // Ajustes manuales opcionales por empleado en la sesión { [empleado_id]: { forzarBono: null | boolean, ajusteMonto: number, nota: string } }
+  // Ajustes manuales opcionales por empleado en la sesión { [empleado_id]: { ajusteMonto: number, nota: string } }
   const [ajustesEmpleados, setAjustesEmpleados] = useState({});
 
   const [nominaBase, setNominaBase] = useState([]);
@@ -1347,14 +1195,6 @@ export function AdminNomina() {
   const [empleadoModalId, setEmpleadoModalId] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [imprimiendo, setImprimiendo] = useState(false);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_BONO_KEY, JSON.stringify(bonoConfig));
-    } catch {
-      // Ignorar errores de escritura
-    }
-  }, [bonoConfig]);
 
   useEffect(() => {
     api
@@ -1378,8 +1218,6 @@ export function AdminNomina() {
       const params = new URLSearchParams({
         tipo,
         fecha,
-        bono_modo: bonoConfig.modo,
-        bono_valor: String(Number(bonoConfig.valor) || 0),
       });
       if (tipo === 'personalizado') {
         params.set('fecha_inicio', fechaInicioCustom);
@@ -1401,55 +1239,29 @@ export function AdminNomina() {
     } finally {
       setCargando(false);
     }
-  }, [tipo, fecha, fechaInicioCustom, fechaFinCustom, sucursalFiltro, bonoConfig.modo, bonoConfig.valor, mostrarAlerta]);
+  }, [tipo, fecha, fechaInicioCustom, fechaFinCustom, sucursalFiltro, mostrarAlerta]);
 
   useEffect(() => {
     calcularNomina();
   }, [calcularNomina]);
 
-  // Recalcula en tiempo real al cambiar el monto/porcentaje de bono o ajustes individuales
+  // Recalcula en tiempo real al aplicar ajustes individuales
   const nominaCalculada = useMemo(() => {
-    const valorBonoNum = Math.max(0, Number(bonoConfig.valor) || 0);
-
     return nominaBase.map((emp) => {
       const ajuste = ajustesEmpleados[emp.empleado_id] || {};
-      const evalBono = evaluarBonoEstrictoEmpleado(emp);
-      const acreedorBase = Boolean(emp.acreedor_bono && evalBono.valido);
-      const acreedorEfectivo =
-        typeof ajuste.forzarBono === 'boolean' ? ajuste.forzarBono : acreedorBase;
-
-      let montoBono = 0;
-      if (acreedorEfectivo) {
-        if (bonoConfig.modo === 'porcentaje') {
-          montoBono = round2(emp.salario_base * (valorBonoNum / 100));
-        } else if (bonoConfig.modo === 'fijo') {
-          montoBono = round2(valorBonoNum);
-        }
-      }
-
       const ajusteManual = round2(Number(ajuste.ajusteMonto) || 0);
       const salarioNeto = round2(
-        Math.max(0, emp.salario_base - emp.descuento + montoBono + ajusteManual)
+        Math.max(0, emp.salario_base - emp.descuento + ajusteManual)
       );
 
       return {
         ...emp,
-        acreedor_bono: acreedorBase,
-        acreedor_bono_efectivo: acreedorEfectivo,
-        bono_forzado: typeof ajuste.forzarBono === 'boolean',
-        motivo_bono:
-          typeof ajuste.forzarBono === 'boolean'
-            ? ajuste.forzarBono
-              ? 'Válido · Otorgado manualmente por administración'
-              : 'Inválido · Retirado manualmente por administración'
-            : evalBono.motivo || emp.motivo_bono,
-        monto_bono: montoBono,
         ajuste_manual: ajusteManual,
         nota_ajuste: ajuste.nota || '',
         salario_neto: salarioNeto,
       };
     });
-  }, [nominaBase, bonoConfig, ajustesEmpleados]);
+  }, [nominaBase, ajustesEmpleados]);
 
   const nominaFiltrada = useMemo(() => {
     const query = busquedaNombre.trim().toLowerCase();
@@ -1466,25 +1278,19 @@ export function AdminNomina() {
       (acc, emp) => {
         acc.sueldoBase = round2(acc.sueldoBase + emp.salario_base);
         acc.descuentos = round2(acc.descuentos + emp.descuento);
-        acc.bonos = round2(acc.bonos + emp.monto_bono);
         acc.ajustes = round2(acc.ajustes + (emp.ajuste_manual || 0));
         acc.neto = round2(acc.neto + emp.salario_neto);
         acc.faltas += Number(emp.faltas || 0);
         acc.retardos += Number(emp.retardos || 0);
-        if (emp.acreedor_bono_efectivo && emp.monto_bono > 0) {
-          acc.acreedoresBono += 1;
-        }
         return acc;
       },
       {
         sueldoBase: 0,
         descuentos: 0,
-        bonos: 0,
         ajustes: 0,
         neto: 0,
         faltas: 0,
         retardos: 0,
-        acreedoresBono: 0,
       }
     );
   }, [nominaFiltrada]);
@@ -1523,7 +1329,7 @@ export function AdminNomina() {
     setAjustesEmpleados((prev) => ({
       ...prev,
       [empleadoId]: {
-        ...(prev[empleadoId] || { forzarBono: null, ajusteMonto: '', nota: '' }),
+        ...(prev[empleadoId] || { ajusteMonto: '', nota: '' }),
         ...cambios,
       },
     }));
@@ -1584,8 +1390,6 @@ export function AdminNomina() {
       periodo,
       sucursalNombre,
       busquedaNombre: busquedaNombre.trim(),
-      bonoModo: bonoConfig.modo,
-      bonoValor: bonoConfig.valor,
     });
 
     lanzarImpresionIframe(html);
@@ -1597,26 +1401,21 @@ export function AdminNomina() {
     const html = generarReciboNominaIndividual({
       emp,
       periodo,
-      bonoModo: bonoConfig.modo,
-      bonoValor: bonoConfig.valor,
     });
 
     lanzarImpresionIframe(html);
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-slate-950 text-white">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.14),transparent_32%),radial-gradient(circle_at_top_right,rgba(59,130,246,0.18),transparent_30%),radial-gradient(circle_at_bottom,rgba(15,23,42,0.96),rgba(2,6,23,1))]" />
-      <div className="absolute inset-0 opacity-[0.03] bg-[linear-gradient(rgba(255,255,255,0.9)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.9)_1px,transparent_1px)] bg-size-[36px_36px]" />
-
+    <div className="relative min-h-full text-[#F3FAFA]">
       <div className="relative mx-auto flex max-w-7xl flex-col gap-6 px-4 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
         {/* Encabezado */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="mt-3 text-3xl font-medium tracking-tight text-white sm:text-4xl">
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#F3FAFA] drop-shadow-[0_2px_10px_rgba(14,58,66,0.28)] sm:text-4xl">
               Nómina
             </h1>
-            <p className="mt-1 text-sm text-slate-400">
+            <p className="mt-1 text-sm text-[#F3FAFA]/80">
               Cálculo basado en sueldo quincenal (÷ 15 días), asistencia real, días festivos, descansos y ausencias aprobadas.
             </p>
           </div>
@@ -1626,9 +1425,9 @@ export function AdminNomina() {
               type="button"
               onClick={calcularNomina}
               disabled={cargando}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-medium text-slate-200 transition hover:bg-white/10 disabled:opacity-50"
+              className="apple-glass-pill inline-flex items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-medium text-[#F3FAFA] disabled:opacity-50"
             >
-              <RefreshCw size={16} className={cargando ? 'animate-spin text-cyan-400' : ''} />
+              <RefreshCw size={16} className={cargando ? 'animate-spin text-[#85CED1]' : ''} />
               <span>Actualizar</span>
             </button>
 
@@ -1637,7 +1436,7 @@ export function AdminNomina() {
                 type="button"
                 onClick={imprimirNominaGeneral}
                 disabled={imprimiendo || cargando}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-cyan-600 px-4 py-3 text-sm font-medium text-white shadow-lg shadow-cyan-950/30 transition hover:bg-cyan-500 active:scale-[0.99] disabled:opacity-50 sm:flex-initial"
+                className="apple-glass-primary inline-flex flex-1 items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-[#F3FAFA] disabled:opacity-50 sm:flex-initial"
               >
                 <Printer size={18} />
                 <span>{imprimiendo ? 'Generando...' : 'Imprimir nómina'}</span>
@@ -1647,30 +1446,30 @@ export function AdminNomina() {
         </div>
 
         {/* Panel de Configuración y Filtros Liquid Glass */}
-        <div className="rounded-3xl border border-white/10 bg-white/4 p-4 shadow-[0_20px_60px_rgba(0,0,0,0.18)] backdrop-blur-xl sm:p-5">
+        <div className="apple-glass-panel rounded-3xl p-4 sm:p-5">
           <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
             {/* Buscador */}
             <div className="md:col-span-3">
-              <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+              <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                 Buscar colaborador
               </label>
               <div className="relative">
                 <Search
                   size={16}
-                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#F3FAFA]/70"
                 />
                 <input
                   type="text"
                   value={busquedaNombre}
                   onChange={(e) => setBusquedaNombre(e.target.value)}
                   placeholder="Nombre o puesto..."
-                  className="w-full rounded-xl border border-white/5 bg-black/20 py-2.5 pl-9 pr-8 text-sm text-white placeholder-slate-500 shadow-inner transition focus:border-cyan-400 focus:bg-white/10 focus:outline-none"
+                  className="apple-glass-input w-full rounded-2xl py-2.5 pl-9 pr-8 text-sm"
                 />
                 {busquedaNombre && (
                   <button
                     type="button"
                     onClick={() => setBusquedaNombre('')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#F3FAFA]/75 transition hover:bg-[#F3FAFA]/15 hover:text-[#F3FAFA]"
                   >
                     <X size={14} />
                   </button>
@@ -1680,24 +1479,22 @@ export function AdminNomina() {
 
             {/* Sucursal */}
             <div className="md:col-span-3">
-              <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+              <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                 Sucursal
               </label>
               <div className="relative">
                 <Building
                   size={16}
-                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#F3FAFA]/70"
                 />
                 <select
                   value={sucursalFiltro}
                   onChange={(e) => setSucursalFiltro(e.target.value)}
-                  className="w-full rounded-xl border border-white/5 bg-black/20 py-2.5 pl-9 pr-4 text-sm text-white shadow-inner transition focus:border-cyan-400 focus:bg-white/10 focus:outline-none"
+                  className="apple-glass-input w-full rounded-2xl py-2.5 pl-9 pr-4 text-sm"
                 >
-                  <option value="" className="bg-slate-900 text-white">
-                    Todas las sucursales
-                  </option>
+                  <option value="">Todas las sucursales</option>
                   {sucursales.map((s) => (
-                    <option key={s.id} value={s.id} className="bg-slate-900 text-white">
+                    <option key={s.id} value={s.id}>
                       {s.nombre}
                     </option>
                   ))}
@@ -1707,156 +1504,112 @@ export function AdminNomina() {
 
             {/* Tipo de período */}
             <div className="md:col-span-2">
-              <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+              <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                 Tipo de período
               </label>
               <select
                 value={tipo}
                 onChange={(e) => setTipo(e.target.value)}
-                className="w-full rounded-xl border border-white/5 bg-black/20 px-3 py-2.5 text-sm text-white shadow-inner transition focus:border-cyan-400 focus:bg-white/10 focus:outline-none"
+                className="apple-glass-input w-full rounded-2xl px-3 py-2.5 text-sm"
               >
-                <option value="quincenal" className="bg-slate-900 text-white">
-                  Quincenal (15 días)
-                </option>
-                <option value="semanal" className="bg-slate-900 text-white">
-                  Semanal (7 días)
-                </option>
-                <option value="mensual" className="bg-slate-900 text-white">
-                  Mensual (30 días)
-                </option>
-                <option value="personalizado" className="bg-slate-900 text-white">
-                  Rango libre
-                </option>
+                <option value="quincenal">Quincenal (15 días)</option>
+                <option value="semanal">Semanal (7 días)</option>
+                <option value="mensual">Mensual (30 días)</option>
+                <option value="personalizado">Rango libre</option>
               </select>
             </div>
 
             {/* Fecha de referencia o Rango personalizado */}
             {tipo !== 'personalizado' ? (
               <div className="md:col-span-4">
-                <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                   Fecha dentro del período a calcular
                 </label>
                 <input
                   type="date"
                   value={fecha}
                   onChange={(e) => setFecha(e.target.value)}
-                  className="w-full rounded-xl border border-white/5 bg-black/20 px-3 py-2.5 text-sm text-white shadow-inner transition focus:border-cyan-400 focus:bg-white/10 focus:outline-none"
+                  className="apple-glass-input w-full rounded-2xl px-3 py-2.5 text-sm"
                 />
               </div>
             ) : (
               <>
                 <div className="md:col-span-2">
-                  <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                  <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                     Desde
                   </label>
                   <input
                     type="date"
                     value={fechaInicioCustom}
                     onChange={(e) => setFechaInicioCustom(e.target.value)}
-                    className="w-full rounded-xl border border-white/5 bg-black/20 px-3 py-2.5 text-sm text-white shadow-inner transition focus:border-cyan-400 focus:bg-white/10 focus:outline-none"
+                    className="apple-glass-input w-full rounded-2xl px-3 py-2.5 text-sm"
                   />
                 </div>
                 <div className="md:col-span-2">
-                  <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                  <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                     Hasta
                   </label>
                   <input
                     type="date"
                     value={fechaFinCustom}
                     onChange={(e) => setFechaFinCustom(e.target.value)}
-                    className="w-full rounded-xl border border-white/5 bg-black/20 px-3 py-2.5 text-sm text-white shadow-inner transition focus:border-cyan-400 focus:bg-white/10 focus:outline-none"
+                    className="apple-glass-input w-full rounded-2xl px-3 py-2.5 text-sm"
                   />
                 </div>
               </>
             )}
           </div>
 
-          {/* Segunda fila: Configuración de Bono de Puntualidad y Atajos */}
-          <div className="mt-4 flex flex-col gap-3 border-t border-white/5 pt-4 lg:flex-row lg:items-center lg:justify-between">
+          {/* Segunda fila: Atajos rápidos de período */}
+          <div className="mt-4 flex flex-col gap-3 border-t border-[#F3FAFA]/14 pt-4 lg:flex-row lg:items-center lg:justify-between">
             {/* Atajos rápidos de período */}
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] uppercase tracking-wider text-slate-500">
+              <span className="text-[11px] font-medium uppercase tracking-wider text-[#F3FAFA]/70">
                 Corte rápido:
               </span>
               <button
                 type="button"
                 onClick={() => seleccionarAtajoPeriodo('1ra_quincena')}
-                className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-slate-300 transition hover:border-cyan-400/30 hover:bg-cyan-500/10 hover:text-cyan-200"
+                className="apple-glass-pill rounded-full px-3 py-1 text-xs font-medium text-[#F3FAFA]"
               >
                 1ra Quincena
               </button>
               <button
                 type="button"
                 onClick={() => seleccionarAtajoPeriodo('2da_quincena')}
-                className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-slate-300 transition hover:border-cyan-400/30 hover:bg-cyan-500/10 hover:text-cyan-200"
+                className="apple-glass-pill rounded-full px-3 py-1 text-xs font-medium text-[#F3FAFA]"
               >
                 2da Quincena
               </button>
               <button
                 type="button"
                 onClick={() => seleccionarAtajoPeriodo('quincena_anterior')}
-                className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-slate-300 transition hover:border-cyan-400/30 hover:bg-cyan-500/10 hover:text-cyan-200"
+                className="apple-glass-pill rounded-full px-3 py-1 text-xs font-medium text-[#F3FAFA]"
               >
                 Quincena anterior
               </button>
               <button
                 type="button"
                 onClick={() => seleccionarAtajoPeriodo('semana_actual')}
-                className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-slate-300 transition hover:border-cyan-400/30 hover:bg-cyan-500/10 hover:text-cyan-200"
+                className="apple-glass-pill rounded-full px-3 py-1 text-xs font-medium text-[#F3FAFA]"
               >
                 Semana actual
               </button>
               <button
                 type="button"
                 onClick={() => seleccionarAtajoPeriodo('mes_actual')}
-                className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-slate-300 transition hover:border-cyan-400/30 hover:bg-cyan-500/10 hover:text-cyan-200"
+                className="apple-glass-pill rounded-full px-3 py-1 text-xs font-medium text-[#F3FAFA]"
               >
                 Mes completo
               </button>
-            </div>
-
-            {/* Regla de Bono de Puntualidad */}
-            <div className="flex flex-wrap items-center gap-2.5 rounded-2xl border border-cyan-400/15 bg-cyan-500/5 px-3.5 py-2">
-              <div className="flex items-center gap-1.5 text-xs font-medium text-cyan-200">
-                <Award size={15} className="text-cyan-400" />
-                <span>Bono de puntualidad (0 faltas y 0 retardos):</span>
-              </div>
-
-              <select
-                value={bonoConfig.modo}
-                onChange={(e) => setBonoConfig((prev) => ({ ...prev, modo: e.target.value }))}
-                className="rounded-lg border border-white/10 bg-slate-900/90 px-2.5 py-1 text-xs text-white focus:border-cyan-400 focus:outline-none"
-              >
-                <option value="porcentaje">% del sueldo período</option>
-                <option value="fijo">Monto fijo ($ MXN)</option>
-                <option value="ninguno">Sin bono ($0)</option>
-              </select>
-
-              {bonoConfig.modo !== 'ninguno' && (
-                <div className="relative w-28">
-                  <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">
-                    {bonoConfig.modo === 'fijo' ? '$' : '%'}
-                  </span>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.5"
-                    value={bonoConfig.valor}
-                    onChange={(e) =>
-                      setBonoConfig((prev) => ({ ...prev, valor: e.target.value }))
-                    }
-                    className="w-full rounded-lg border border-white/10 bg-slate-900/90 py-1 pl-6 pr-2 text-right font-mono text-xs text-white focus:border-cyan-400 focus:outline-none"
-                  />
-                </div>
-              )}
             </div>
           </div>
         </div>
 
         {/* Alerta de colaboradores sin puesto asignado */}
         {empleadosSinPuesto.length > 0 && (
-          <div className="flex items-start gap-3 rounded-2xl border border-amber-400/20 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
-            <AlertTriangle size={17} className="mt-0.5 shrink-0 text-amber-400" />
+          <div className="flex items-start gap-3 rounded-2xl border border-amber-200/40 bg-amber-500/24 px-4 py-3 text-xs text-amber-50 backdrop-blur-md">
+            <AlertTriangle size={17} className="mt-0.5 shrink-0 text-amber-200" />
             <div>
               <strong className="font-semibold">
                 Atención: {empleadosSinPuesto.length}{' '}
@@ -1873,70 +1626,55 @@ export function AdminNomina() {
 
         {/* Tarjetas de Resumen Ejecutivo */}
         {periodo && !cargando && (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            <div className="rounded-2xl border border-white/10 bg-white/4 p-4 backdrop-blur-xl">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="apple-glass-panel rounded-2xl p-4">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/75">
                 Período de pago
               </p>
-              <p className="mt-1.5 text-base font-semibold text-white">
+              <p className="mt-1.5 text-base font-semibold text-[#F3FAFA]">
                 {formatearFecha(periodo.inicio)} → {formatearFecha(periodo.fin)}
               </p>
-              <p className="mt-1 text-xs text-cyan-300/80">
+              <p className="mt-1 text-xs text-[#85CED1]">
                 {periodo.etiqueta} · Base {periodo.dias_base_pago} días
               </p>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-white/4 p-4 backdrop-blur-xl">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+            <div className="apple-glass-panel rounded-2xl p-4">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/75">
                 Subtotal Sueldos Base
               </p>
-              <p className="mt-1.5 font-mono text-xl font-semibold text-white">
+              <p className="mt-1.5 font-mono text-xl font-semibold text-[#F3FAFA]">
                 {formatCurrency(resumenTotales.sueldoBase)}
               </p>
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1 text-xs text-[#F3FAFA]/75">
                 {nominaFiltrada.length}{' '}
                 {nominaFiltrada.length === 1 ? 'colaborador activo' : 'colaboradores activos'}
               </p>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-white/4 p-4 backdrop-blur-xl">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+            <div className="apple-glass-panel rounded-2xl p-4">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/75">
                 Descuento por Faltas
               </p>
-              <p className="mt-1.5 font-mono text-xl font-semibold text-rose-300">
+              <p className="mt-1.5 font-mono text-xl font-semibold text-rose-200">
                 - {formatCurrency(resumenTotales.descuentos)}
               </p>
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1 text-xs text-[#F3FAFA]/75">
                 {resumenTotales.faltas}{' '}
                 {resumenTotales.faltas === 1 ? 'falta injustificada' : 'faltas injustificadas'} ·{' '}
                 {resumenTotales.retardos} {resumenTotales.retardos === 1 ? 'retardo' : 'retardos'}
               </p>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-white/4 p-4 backdrop-blur-xl">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-                Bonos de Puntualidad
-              </p>
-              <p className="mt-1.5 font-mono text-xl font-semibold text-cyan-300">
-                + {formatCurrency(resumenTotales.bonos + resumenTotales.ajustes)}
-              </p>
-              <p className="mt-1 text-xs text-slate-400">
-                {resumenTotales.acreedoresBono}{' '}
-                {resumenTotales.acreedoresBono === 1
-                  ? 'colaborador acreedor'
-                  : 'colaboradores acreedores'}
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-emerald-400/25 bg-emerald-500/10 p-4 shadow-lg shadow-emerald-950/20 backdrop-blur-xl">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-300">
+            <div className="apple-glass-panel rounded-2xl border-emerald-200/40 bg-emerald-500/20 p-4">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-100">
                 Total Neto a Pagar
               </p>
-              <p className="mt-1.5 font-mono text-2xl font-bold text-emerald-300">
+              <p className="mt-1.5 font-mono text-2xl font-bold text-emerald-100">
                 {formatCurrency(resumenTotales.neto)}
               </p>
-              <p className="mt-1 text-xs text-emerald-200/70">
-                Sueldo base − faltas + bonos
+              <p className="mt-1 text-xs text-emerald-50/80">
+                Sueldo base − faltas ± ajustes
               </p>
             </div>
           </div>
@@ -1944,19 +1682,19 @@ export function AdminNomina() {
 
         {/* Contenido principal */}
         {cargando ? (
-          <div className="flex min-h-64 flex-col items-center justify-center rounded-3xl border border-white/10 bg-white/3 p-12 text-center backdrop-blur-xl">
-            <Clock3 className="mb-3 h-10 w-10 animate-spin text-cyan-400" />
-            <p className="text-sm tracking-wide text-slate-300">
+          <div className="apple-glass-panel flex min-h-64 flex-col items-center justify-center rounded-3xl p-12 text-center">
+            <Clock3 className="mb-3 h-10 w-10 animate-spin text-[#85CED1]" />
+            <p className="text-sm tracking-wide text-[#F3FAFA]/85">
               Calculando nómina y verificando asistencias, descansos, festivos y ausencias...
             </p>
           </div>
         ) : nominaFiltrada.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-white/10 bg-white/3 px-6 py-16 text-center">
-            <Users className="mx-auto mb-4 text-slate-600" size={34} />
-            <p className="font-medium text-slate-300">
+          <div className="apple-glass-panel rounded-3xl px-6 py-16 text-center">
+            <Users className="mx-auto mb-4 text-[#F3FAFA]/55" size={34} />
+            <p className="font-medium text-[#F3FAFA]">
               No se encontraron colaboradores para calcular la nómina
             </p>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-[#F3FAFA]/75">
               Verifica que los colaboradores estén activos, tengan un puesto asignado o ajusta los filtros de búsqueda.
             </p>
           </div>
@@ -1967,57 +1705,61 @@ export function AdminNomina() {
               {nominaFiltrada.map((emp) => (
                 <article
                   key={emp.empleado_id}
-                  className="rounded-2xl border border-white/10 bg-white/4 p-4 shadow-lg shadow-black/10 backdrop-blur-xl"
+                  className="apple-glass-panel rounded-2xl p-4"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <h2 className="truncate font-semibold text-white">{emp.nombre_completo}</h2>
-                      <p className="mt-0.5 text-xs text-slate-400">
+                      <h2 className="truncate font-semibold text-[#F3FAFA]">{emp.nombre_completo}</h2>
+                      <p className="mt-0.5 text-xs text-[#F3FAFA]/75">
                         {emp.puesto} · Diario: {formatCurrency(emp.salario_diario)}
                       </p>
                     </div>
-                    <span className="shrink-0 rounded-full border border-cyan-400/20 bg-cyan-500/10 px-2.5 py-1 text-[11px] font-medium text-cyan-200">
+                    <span className="shrink-0 rounded-full border border-[#85CED1]/40 bg-[#17717F]/35 px-2.5 py-1 text-[11px] font-medium text-[#F3FAFA]">
                       {emp.sucursal_nombre}
                     </span>
                   </div>
 
                   <dl className="mt-3 grid grid-cols-4 gap-1.5 text-center text-xs">
-                    <div className="rounded-xl bg-black/20 py-2">
-                      <dt className="text-[9px] uppercase text-slate-500">Trab.</dt>
-                      <dd className="mt-0.5 font-semibold text-emerald-300">
+                    <div className="rounded-xl border border-[#F3FAFA]/14 bg-[#0E3A42]/24 py-2">
+                      <dt className="text-[9px] uppercase text-[#F3FAFA]/70">Trab.</dt>
+                      <dd className="mt-0.5 font-semibold text-emerald-200">
                         {emp.dias_trabajados}
                       </dd>
                     </div>
-                    <div className="rounded-xl bg-black/20 py-2">
-                      <dt className="text-[9px] uppercase text-slate-500">Justif.</dt>
-                      <dd className="mt-0.5 font-semibold text-blue-300">
+                    <div className="rounded-xl border border-[#F3FAFA]/14 bg-[#0E3A42]/24 py-2">
+                      <dt className="text-[9px] uppercase text-[#F3FAFA]/70">Justif.</dt>
+                      <dd className="mt-0.5 font-semibold text-sky-200">
                         {emp.dias_justificados}
                       </dd>
                     </div>
-                    <div className="rounded-xl bg-black/20 py-2">
-                      <dt className="text-[9px] uppercase text-slate-500">Retardos</dt>
-                      <dd className="mt-0.5 font-semibold text-amber-300">{emp.retardos}</dd>
+                    <div className="rounded-xl border border-[#F3FAFA]/14 bg-[#0E3A42]/24 py-2">
+                      <dt className="text-[9px] uppercase text-[#F3FAFA]/70">Retardos</dt>
+                      <dd className="mt-0.5 font-semibold text-amber-200">{emp.retardos}</dd>
                     </div>
-                    <div className="rounded-xl bg-black/20 py-2">
-                      <dt className="text-[9px] uppercase text-slate-500">Faltas</dt>
-                      <dd className="mt-0.5 font-semibold text-rose-300">{emp.faltas}</dd>
+                    <div className="rounded-xl border border-[#F3FAFA]/14 bg-[#0E3A42]/24 py-2">
+                      <dt className="text-[9px] uppercase text-[#F3FAFA]/70">Faltas</dt>
+                      <dd className="mt-0.5 font-semibold text-rose-200">{emp.faltas}</dd>
                     </div>
                   </dl>
 
-                  <div className="mt-3 space-y-1.5 border-y border-white/5 py-2.5 text-xs">
-                    <div className="flex justify-between text-slate-300">
+                  <div className="mt-3 space-y-1.5 border-y border-[#F3FAFA]/14 py-2.5 text-xs">
+                    <div className="flex justify-between text-[#F3FAFA]/85">
                       <span>Sueldo del período ({emp.dias_base_pago}d):</span>
                       <span className="font-mono">{formatCurrency(emp.salario_base)}</span>
                     </div>
-                    <div className="flex justify-between text-rose-300">
+                    <div className="flex justify-between text-rose-200">
                       <span>Descuento por faltas ({emp.faltas}):</span>
                       <span className="font-mono">- {formatCurrency(emp.descuento)}</span>
                     </div>
-                    <div className="flex justify-between text-cyan-300">
-                      <span>Bono de puntualidad:</span>
-                      <span className="font-mono">+ {formatCurrency(emp.monto_bono)}</span>
-                    </div>
-                    <div className="flex justify-between pt-1 text-sm font-semibold text-emerald-300">
+                    {emp.ajuste_manual !== 0 && (
+                      <div className="flex justify-between text-[#85CED1]">
+                        <span>Ajuste manual:</span>
+                        <span className="font-mono">
+                          {emp.ajuste_manual > 0 ? '+' : '-'} {formatCurrency(Math.abs(emp.ajuste_manual))}
+                        </span>
+                      </div>
+                    )}
+                    <div className="flex justify-between pt-1 text-sm font-semibold text-emerald-200">
                       <span>Neto a pagar:</span>
                       <span className="font-mono">{formatCurrency(emp.salario_neto)}</span>
                     </div>
@@ -2029,14 +1771,14 @@ export function AdminNomina() {
                       onClick={() => imprimirReciboIndividual(emp)}
                       disabled={imprimiendo}
                       title="Imprimir recibo individual"
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-300 transition hover:bg-white/10 hover:text-white disabled:opacity-50"
+                      className="apple-glass-pill inline-flex h-10 w-10 items-center justify-center rounded-full text-[#F3FAFA] disabled:opacity-50"
                     >
                       <Printer size={16} />
                     </button>
                     <button
                       type="button"
                       onClick={() => setEmpleadoModalId(emp.empleado_id)}
-                      className="inline-flex h-10 items-center gap-2 rounded-xl border border-cyan-400/20 bg-cyan-500/10 px-3 text-sm font-medium text-cyan-100 transition hover:bg-cyan-500/20"
+                      className="apple-glass-primary inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium text-[#F3FAFA]"
                     >
                       <Eye size={16} />
                       <span>Desglose</span>
@@ -2047,45 +1789,45 @@ export function AdminNomina() {
             </div>
 
             {/* Vista Escritorio (Tabla) */}
-            <div className="hidden overflow-hidden rounded-3xl border border-white/10 bg-white/4 shadow-[0_20px_60px_rgba(0,0,0,0.18)] backdrop-blur-xl md:block">
+            <div className="apple-glass-panel hidden overflow-hidden rounded-3xl md:block">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-250 border-collapse">
                   <thead>
-                    <tr className="border-b border-white/10 bg-white/2">
-                      <th className="px-5 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                    <tr className="border-b border-[#F3FAFA]/18 bg-[#0E3A42]/18">
+                      <th className="px-5 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                         Colaborador / Puesto
                       </th>
-                      <th className="px-4 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                      <th className="px-4 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                         Sucursal
                       </th>
-                      <th className="px-4 py-4 text-right text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                      <th className="px-4 py-4 text-right text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                         Sueldo Qna / Diario
                       </th>
-                      <th className="px-3 py-4 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                      <th className="px-3 py-4 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                         Trab.
                       </th>
-                      <th className="px-3 py-4 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                      <th className="px-3 py-4 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                         Desc./Just.
                       </th>
-                      <th className="px-3 py-4 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                      <th className="px-3 py-4 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                         Ret.
                       </th>
-                      <th className="px-3 py-4 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                      <th className="px-3 py-4 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                         Faltas
                       </th>
-                      <th className="px-4 py-4 text-right text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                      <th className="px-4 py-4 text-right text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                         Sueldo Período
                       </th>
-                      <th className="px-4 py-4 text-right text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                      <th className="px-4 py-4 text-right text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                         Descuento
                       </th>
-                      <th className="px-4 py-4 text-right text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-                        Bono Punt.
+                      <th className="px-4 py-4 text-right text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
+                        Ajuste
                       </th>
-                      <th className="px-4 py-4 text-right text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                      <th className="px-4 py-4 text-right text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                         Salario Neto
                       </th>
-                      <th className="px-5 py-4 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                      <th className="px-5 py-4 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                         Acciones
                       </th>
                     </tr>
@@ -2094,36 +1836,36 @@ export function AdminNomina() {
                     {nominaFiltrada.map((emp) => (
                       <tr
                         key={emp.empleado_id}
-                        className="border-b border-white/5 transition hover:bg-cyan-500/5"
+                        className="border-b border-[#F3FAFA]/12 transition hover:bg-[#F3FAFA]/8"
                       >
                         <td className="px-5 py-4">
-                          <div className="font-medium text-white">{emp.nombre_completo}</div>
-                          <div className="text-xs text-slate-400">{emp.puesto}</div>
+                          <div className="font-medium text-[#F3FAFA]">{emp.nombre_completo}</div>
+                          <div className="text-xs text-[#F3FAFA]/75">{emp.puesto}</div>
                         </td>
                         <td className="px-4 py-4">
-                          <span className="inline-block rounded-full border border-cyan-400/20 bg-cyan-500/10 px-3 py-1 text-xs font-medium text-cyan-200">
+                          <span className="inline-block rounded-full border border-[#85CED1]/40 bg-[#17717F]/35 px-3 py-1 text-xs font-medium text-[#F3FAFA]">
                             {emp.sucursal_nombre}
                           </span>
                         </td>
                         <td className="px-4 py-4 text-right font-mono text-xs">
-                          <div className="text-slate-200">
+                          <div className="text-[#F3FAFA]">
                             {formatCurrency(emp.salario_quincenal)}{' '}
-                            <span className="text-[10px] text-slate-500">/qna</span>
+                            <span className="text-[10px] text-[#F3FAFA]/65">/qna</span>
                           </div>
-                          <div className="text-slate-400">
+                          <div className="text-[#F3FAFA]/75">
                             {formatCurrency(emp.salario_diario)}{' '}
-                            <span className="text-[10px] text-slate-500">/día</span>
+                            <span className="text-[10px] text-[#F3FAFA]/65">/día</span>
                           </div>
                         </td>
                         <td className="px-3 py-4 text-center">
-                          <span className="inline-flex min-w-7 items-center justify-center rounded-full border border-emerald-400/20 bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-300">
+                          <span className="inline-flex min-w-7 items-center justify-center rounded-full border border-emerald-200/35 bg-emerald-500/22 px-2 py-0.5 text-xs font-semibold text-emerald-100">
                             {emp.dias_trabajados}
                           </span>
                         </td>
                         <td className="px-3 py-4 text-center">
                           <span
                             title={`Descansos: ${emp.dias_descanso} · Festivos: ${emp.dias_festivos} · Vacaciones: ${emp.dias_vacaciones} · Permisos: ${emp.dias_permiso}`}
-                            className="inline-flex min-w-7 items-center justify-center rounded-full border border-blue-400/20 bg-blue-500/10 px-2 py-0.5 text-xs font-semibold text-blue-300"
+                            className="inline-flex min-w-7 items-center justify-center rounded-full border border-sky-200/35 bg-sky-500/22 px-2 py-0.5 text-xs font-semibold text-sky-100"
                           >
                             {emp.dias_justificados}
                           </span>
@@ -2132,8 +1874,8 @@ export function AdminNomina() {
                           <span
                             className={`inline-flex min-w-7 items-center justify-center rounded-full border px-2 py-0.5 text-xs font-semibold ${
                               emp.retardos > 0
-                                ? 'border-amber-400/20 bg-amber-500/10 text-amber-300'
-                                : 'border-white/10 bg-white/5 text-slate-400'
+                                ? 'border-amber-200/35 bg-amber-500/24 text-amber-100'
+                                : 'border-[#F3FAFA]/20 bg-[#0E3A42]/22 text-[#F3FAFA]/75'
                             }`}
                           >
                             {emp.retardos}
@@ -2143,58 +1885,36 @@ export function AdminNomina() {
                           <span
                             className={`inline-flex min-w-7 items-center justify-center rounded-full border px-2 py-0.5 text-xs font-semibold ${
                               emp.faltas > 0
-                                ? 'border-rose-400/20 bg-rose-500/10 text-rose-300'
-                                : 'border-white/10 bg-white/5 text-slate-400'
+                                ? 'border-rose-200/35 bg-rose-500/24 text-rose-100'
+                                : 'border-[#F3FAFA]/20 bg-[#0E3A42]/22 text-[#F3FAFA]/75'
                             }`}
                           >
                             {emp.faltas}
                           </span>
                         </td>
-                        <td className="px-4 py-4 text-right font-mono text-sm text-slate-200">
+                        <td className="px-4 py-4 text-right font-mono text-sm text-[#F3FAFA]">
                           {formatCurrency(emp.salario_base)}
                         </td>
                         <td className="px-4 py-4 text-right font-mono text-sm">
                           {emp.descuento > 0 ? (
-                            <span className="font-medium text-rose-300">
+                            <span className="font-medium text-rose-200">
                               - {formatCurrency(emp.descuento)}
                             </span>
                           ) : (
-                            <span className="text-slate-500">{formatCurrency(0)}</span>
+                            <span className="text-[#F3FAFA]/55">{formatCurrency(0)}</span>
                           )}
                         </td>
                         <td className="px-4 py-4 text-right font-mono text-sm">
-                          {emp.monto_bono > 0 ? (
-                            <div>
-                              <span className="font-medium text-cyan-300">
-                                + {formatCurrency(emp.monto_bono)}
-                              </span>
-                              <span className="block text-[10px] font-sans font-semibold text-emerald-400">
-                                Válido
-                              </span>
-                            </div>
+                          {emp.ajuste_manual !== 0 ? (
+                            <span className={emp.ajuste_manual > 0 ? 'font-medium text-[#85CED1]' : 'font-medium text-rose-200'}>
+                              {emp.ajuste_manual > 0 ? '+' : '-'} {formatCurrency(Math.abs(emp.ajuste_manual))}
+                            </span>
                           ) : (
-                            <div>
-                              <span className="text-slate-500">{formatCurrency(0)}</span>
-                              <span
-                                className={`block text-[10px] font-sans font-semibold ${
-                                  emp.acreedor_bono_efectivo
-                                    ? 'text-emerald-400'
-                                    : 'text-rose-400'
-                                }`}
-                              >
-                                {emp.acreedor_bono_efectivo ? 'Válido ($0)' : 'Inválido'}
-                              </span>
-                            </div>
+                            <span className="text-[#F3FAFA]/55">{formatCurrency(0)}</span>
                           )}
                         </td>
-                        <td className="px-4 py-4 text-right font-mono text-sm font-bold text-emerald-300">
+                        <td className="px-4 py-4 text-right font-mono text-sm font-bold text-emerald-200">
                           {formatCurrency(emp.salario_neto)}
-                          {emp.ajuste_manual !== 0 && (
-                            <span className="block text-[10px] font-normal text-amber-300">
-                              Ajuste: {emp.ajuste_manual > 0 ? '+' : ''}
-                              {formatCurrency(emp.ajuste_manual)}
-                            </span>
-                          )}
                         </td>
                         <td className="px-5 py-4">
                           <div className="flex items-center justify-center gap-2">
@@ -2202,9 +1922,9 @@ export function AdminNomina() {
                               type="button"
                               onClick={() => setEmpleadoModalId(emp.empleado_id)}
                               title="Ver desglose detallado y recibo"
-                              className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-400/20 bg-cyan-500/10 px-3 py-2 text-xs font-medium text-cyan-300 transition hover:bg-cyan-500/20"
+                              className="apple-glass-pill inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium text-[#F3FAFA]"
                             >
-                              <Eye size={15} />
+                              <Eye size={14} />
                               <span>Ver</span>
                             </button>
                             <button
@@ -2212,9 +1932,9 @@ export function AdminNomina() {
                               onClick={() => imprimirReciboIndividual(emp)}
                               disabled={imprimiendo}
                               title="Imprimir recibo individual de nómina"
-                              className="inline-flex items-center justify-center rounded-xl border border-white/10 bg-white/5 p-2 text-slate-300 transition hover:bg-white/10 hover:text-white disabled:opacity-50"
+                              className="apple-glass-pill inline-flex h-8 w-8 items-center justify-center rounded-full text-[#F3FAFA] disabled:opacity-50"
                             >
-                              <Printer size={15} />
+                              <Printer size={14} />
                             </button>
                           </div>
                         </td>
@@ -2222,20 +1942,20 @@ export function AdminNomina() {
                     ))}
                   </tbody>
                   <tfoot>
-                    <tr className="border-t border-white/10 bg-white/3 font-semibold">
-                      <td colSpan={7} className="px-5 py-4 text-right text-xs uppercase tracking-wider text-slate-400">
+                    <tr className="border-t border-[#F3FAFA]/18 bg-[#0E3A42]/24 font-semibold">
+                      <td colSpan={7} className="px-5 py-4 text-right text-xs uppercase tracking-wider text-[#F3FAFA]/80">
                         Totales del período ({nominaFiltrada.length} colaboradores):
                       </td>
-                      <td className="px-4 py-4 text-right font-mono text-sm text-white">
+                      <td className="px-4 py-4 text-right font-mono text-sm text-[#F3FAFA]">
                         {formatCurrency(resumenTotales.sueldoBase)}
                       </td>
-                      <td className="px-4 py-4 text-right font-mono text-sm text-rose-300">
+                      <td className="px-4 py-4 text-right font-mono text-sm text-rose-200">
                         - {formatCurrency(resumenTotales.descuentos)}
                       </td>
-                      <td className="px-4 py-4 text-right font-mono text-sm text-cyan-300">
-                        + {formatCurrency(resumenTotales.bonos)}
+                      <td className="px-4 py-4 text-right font-mono text-sm text-[#85CED1]">
+                        {resumenTotales.ajustes >= 0 ? '+' : '-'} {formatCurrency(Math.abs(resumenTotales.ajustes))}
                       </td>
-                      <td className="px-4 py-4 text-right font-mono text-base font-bold text-emerald-300">
+                      <td className="px-4 py-4 text-right font-mono text-base font-bold text-emerald-200">
                         {formatCurrency(resumenTotales.neto)}
                       </td>
                       <td />
@@ -2251,37 +1971,37 @@ export function AdminNomina() {
       {/* Modal Liquid Glass con Desglose Matemático y Bitácora Diaria del Empleado */}
       {empleadoModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-md sm:p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E3A42]/45 p-3 backdrop-blur-md sm:p-4"
           onClick={() => setEmpleadoModalId(null)}
         >
           <div
-            className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-3xl flex-col overflow-hidden rounded-[1.75rem] border border-white/10 bg-slate-950/90 shadow-[0_24px_80px_rgba(0,0,0,0.6)] backdrop-blur-3xl sm:max-h-[calc(100dvh-2rem)]"
+            className="apple-glass-sheet flex max-h-[calc(100dvh-1.5rem)] w-full max-w-3xl flex-col overflow-hidden rounded-[2rem] sm:max-h-[calc(100dvh-2rem)]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header del modal */}
-            <div className="flex items-start justify-between gap-3 border-b border-white/10 px-5 pb-4 pt-5 sm:px-7 sm:pb-5 sm:pt-6">
+            <div className="flex items-start justify-between gap-3 border-b border-[#F3FAFA]/16 px-5 pb-4 pt-5 sm:px-7 sm:pb-5 sm:pt-6">
               <div className="min-w-0">
-                <p className="mb-0.5 text-[11px] font-medium uppercase tracking-widest text-cyan-400">
+                <p className="mb-0.5 text-[11px] font-semibold uppercase tracking-widest text-[#85CED1]">
                   {empleadoModal.sucursal_nombre} · {formatearFecha(periodo?.inicio)} →{' '}
                   {formatearFecha(periodo?.fin)}
                 </p>
-                <h2 className="m-0 truncate text-lg font-medium tracking-wide text-white sm:text-xl">
+                <h2 className="m-0 truncate text-lg font-semibold tracking-tight text-[#F3FAFA] sm:text-xl">
                   {empleadoModal.nombre_completo}
                 </h2>
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-xs text-[#F3FAFA]/75">
                   {empleadoModal.puesto} · Horario:{' '}
-                  <strong className="font-mono text-slate-200">
+                  <strong className="font-mono text-[#F3FAFA]">
                     {formatearHorarioTurno(
                       empleadoModal.turno_hora_inicio,
                       empleadoModal.turno_hora_fin
                     )}
                   </strong>{' '}
                   · Salario Quincenal:{' '}
-                  <strong className="font-mono text-slate-200">
+                  <strong className="font-mono text-[#F3FAFA]">
                     {formatCurrency(empleadoModal.salario_quincenal)}
                   </strong>{' '}
                   · Salario Diario (÷15):{' '}
-                  <strong className="font-mono text-cyan-300">
+                  <strong className="font-mono text-[#85CED1]">
                     {formatCurrency(empleadoModal.salario_diario)}
                   </strong>
                 </p>
@@ -2289,80 +2009,69 @@ export function AdminNomina() {
               <button
                 type="button"
                 onClick={() => setEmpleadoModalId(null)}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-gray-400 transition hover:bg-white/10 hover:text-gray-200"
+                className="apple-glass-pill flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#F3FAFA]"
               >
                 <X size={16} />
               </button>
             </div>
 
             {/* Cuerpo scrollable */}
-            <div className="flex flex-col gap-5 overflow-y-auto px-5 py-5 sm:px-7">
+            <div className="custom-scrollbar flex flex-col gap-5 overflow-y-auto px-5 py-5 sm:px-7">
               {/* Tarjetas de fórmula financiera */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {/* Percepciones */}
-                <div className="rounded-2xl border border-white/10 bg-black/25 p-4">
-                  <div className="mb-3 flex items-center justify-between border-b border-white/5 pb-2">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
+                <div className="rounded-2xl border border-[#F3FAFA]/18 bg-[#0E3A42]/24 p-4">
+                  <div className="mb-3 flex items-center justify-between border-b border-[#F3FAFA]/14 pb-2">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-200">
                       Percepciones
                     </span>
-                    <DollarSign size={15} className="text-emerald-400" />
+                    <DollarSign size={15} className="text-emerald-200" />
                   </div>
                   <div className="space-y-2 text-xs">
-                    <div className="flex justify-between text-slate-300">
+                    <div className="flex justify-between text-[#F3FAFA]/85">
                       <span>Sueldo del período ({empleadoModal.dias_base_pago} días base):</span>
-                      <span className="font-mono font-medium text-white">
+                      <span className="font-mono font-medium text-[#F3FAFA]">
                         {formatCurrency(empleadoModal.salario_base)}
                       </span>
                     </div>
-                    <div className="flex justify-between text-slate-300">
-                      <span>
-                        Bono de puntualidad (
-                        <strong
-                          className={
-                            empleadoModal.acreedor_bono_efectivo
-                              ? 'text-emerald-300'
-                              : 'text-rose-300'
-                          }
-                        >
-                          {empleadoModal.acreedor_bono_efectivo ? 'Válido' : 'Inválido'}
-                        </strong>
-                        ):
-                      </span>
-                      <span className="font-mono font-medium text-cyan-300">
-                        + {formatCurrency(empleadoModal.monto_bono)}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-slate-500">{empleadoModal.motivo_bono}</p>
+                    {empleadoModal.ajuste_manual > 0 && (
+                      <div className="flex justify-between text-[#F3FAFA]/85">
+                        <span>Percepción adicional:</span>
+                        <span className="font-mono font-medium text-[#85CED1]">
+                          + {formatCurrency(empleadoModal.ajuste_manual)}
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </div>
 
                 {/* Deducciones */}
-                <div className="rounded-2xl border border-white/10 bg-black/25 p-4">
-                  <div className="mb-3 flex items-center justify-between border-b border-white/5 pb-2">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-rose-300">
+                <div className="rounded-2xl border border-[#F3FAFA]/18 bg-[#0E3A42]/24 p-4">
+                  <div className="mb-3 flex items-center justify-between border-b border-[#F3FAFA]/14 pb-2">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-rose-200">
                       Deducciones e Incidencias
                     </span>
-                    <MinusCircle size={15} className="text-rose-400" />
+                    <MinusCircle size={15} className="text-rose-200" />
                   </div>
                   <div className="space-y-2 text-xs">
-                    <div className="flex justify-between text-slate-300">
+                    <div className="flex justify-between text-[#F3FAFA]/85">
                       <span>
                         Faltas injustificadas ({empleadoModal.faltas} ×{' '}
                         {formatCurrency(empleadoModal.salario_diario)}):
                       </span>
-                      <span className="font-mono font-medium text-rose-300">
+                      <span className="font-mono font-medium text-rose-200">
                         - {formatCurrency(empleadoModal.descuento)}
                       </span>
                     </div>
-                    <div className="flex justify-between text-slate-300">
+                    <div className="flex justify-between text-[#F3FAFA]/85">
                       <span>
                         Descansos ({empleadoModal.dias_descanso}), Festivos (
                         {empleadoModal.dias_festivos}), Vac./Perm. (
                         {empleadoModal.dias_vacaciones + empleadoModal.dias_permiso}):
                       </span>
-                      <span className="font-mono text-emerald-300">Pagados 100%</span>
+                      <span className="font-mono text-emerald-200">Pagados 100%</span>
                     </div>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-[11px] text-[#F3FAFA]/65">
                       Retardos en el período: {empleadoModal.retardos} (no descuentan salario base)
                     </p>
                   </div>
@@ -2370,44 +2079,15 @@ export function AdminNomina() {
               </div>
 
               {/* Ajuste manual opcional para este colaborador */}
-              <div className="rounded-2xl border border-white/10 bg-white/3 p-4">
-                <div className="mb-3 flex items-center gap-2 text-xs font-medium text-slate-300">
-                  <SlidersHorizontal size={14} className="text-cyan-400" />
+              <div className="rounded-2xl border border-[#F3FAFA]/18 bg-[#0E3A42]/20 p-4">
+                <div className="mb-3 flex items-center gap-2 text-xs font-medium text-[#F3FAFA]">
+                  <SlidersHorizontal size={14} className="text-[#85CED1]" />
                   <span>Ajustes individuales para este recibo (opcional)</span>
                 </div>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-[10px] uppercase tracking-wider text-slate-400">
-                      Estado de Bono Puntualidad
-                    </label>
-                    <select
-                      value={
-                        ajustesEmpleados[empleadoModal.empleado_id]?.forzarBono === true
-                          ? 'forzar_si'
-                          : ajustesEmpleados[empleadoModal.empleado_id]?.forzarBono === false
-                            ? 'forzar_no'
-                            : 'auto'
-                      }
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        actualizarAjusteEmpleado(empleadoModal.empleado_id, {
-                          forzarBono:
-                            val === 'forzar_si' ? true : val === 'forzar_no' ? false : null,
-                        });
-                      }}
-                      className="w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
-                    >
-                      <option value="auto">
-                        Automático ({empleadoModal.acreedor_bono ? 'Válido' : 'Inválido'})
-                      </option>
-                      <option value="forzar_si">Otorgar bono manualmente</option>
-                      <option value="forzar_no">Retirar bono manualmente</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="mb-1 block text-[10px] uppercase tracking-wider text-slate-400">
-                      Bono / Descuento extra ($ MXN)
+                    <label className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-[#F3FAFA]/75">
+                      Percepción / Deducción extra ($ MXN)
                     </label>
                     <input
                       type="number"
@@ -2419,12 +2099,12 @@ export function AdminNomina() {
                           ajusteMonto: e.target.value,
                         })
                       }
-                      className="w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2 font-mono text-xs text-white focus:border-cyan-400 focus:outline-none"
+                      className="apple-glass-input w-full rounded-xl px-3 py-2 font-mono text-xs"
                     />
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-[10px] uppercase tracking-wider text-slate-400">
+                    <label className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-[#F3FAFA]/75">
                       Concepto / Nota
                     </label>
                     <input
@@ -2436,22 +2116,21 @@ export function AdminNomina() {
                           nota: e.target.value,
                         })
                       }
-                      className="w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-xs text-white focus:border-cyan-400 focus:outline-none"
+                      className="apple-glass-input w-full rounded-xl px-3 py-2 text-xs"
                     />
                   </div>
                 </div>
               </div>
 
               {/* Banner de Salario Neto del Empleado */}
-              <div className="flex items-center justify-between rounded-2xl border border-emerald-400/25 bg-emerald-500/10 px-5 py-3.5">
+              <div className="flex items-center justify-between rounded-2xl border border-emerald-200/40 bg-emerald-500/20 px-5 py-3.5">
                 <div>
-                  <span className="block text-[10px] font-semibold uppercase tracking-widest text-emerald-300">
+                  <span className="block text-[10px] font-semibold uppercase tracking-widest text-emerald-100">
                     Total Neto a Pagar
                   </span>
-                  <span className="text-xs text-slate-300">
+                  <span className="text-xs text-[#F3FAFA]/90">
                     {formatCurrency(empleadoModal.salario_base)} (base) −{' '}
-                    {formatCurrency(empleadoModal.descuento)} (faltas) +{' '}
-                    {formatCurrency(empleadoModal.monto_bono)} (bono)
+                    {formatCurrency(empleadoModal.descuento)} (faltas)
                     {empleadoModal.ajuste_manual !== 0
                       ? ` ${empleadoModal.ajuste_manual > 0 ? '+' : '-'} ${formatCurrency(
                           Math.abs(empleadoModal.ajuste_manual)
@@ -2459,14 +2138,14 @@ export function AdminNomina() {
                       : ''}
                   </span>
                 </div>
-                <span className="font-mono text-2xl font-bold text-emerald-300">
+                <span className="font-mono text-2xl font-bold text-emerald-100">
                   {formatCurrency(empleadoModal.salario_neto)}
                 </span>
               </div>
 
               {/* Bitácora diaria del período */}
               <div>
-                <h3 className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <h3 className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-[#F3FAFA]/80">
                   Bitácora diaria evaluada ({empleadoModal.dias?.length || 0} días)
                 </h3>
                 <div className="space-y-2">
@@ -2474,27 +2153,18 @@ export function AdminNomina() {
                     const condicionPrincipal = dia.condiciones?.[0];
                     const config = CONDICIONES[condicionPrincipal?.tipo] || CONDICIONES.futuro;
                     const esFalta = dia.condiciones?.some((c) => c.tipo === 'falta');
-                    const evaluableBono = esDiaLaboralParaBono(dia);
-                    const bonoDiaValido = Boolean(
-                      evaluableBono &&
-                        empleadoModal.aplica_bono !== false &&
-                        dia.tiene_bono &&
-                        !dia.condiciones?.some((c) =>
-                          ['retardo', 'falta', 'permiso', 'vacaciones'].includes(c.tipo)
-                        )
-                    );
 
                     return (
                       <div
                         key={dia.fecha}
-                        className="flex flex-col justify-between gap-2 rounded-xl border border-white/5 bg-black/20 px-3.5 py-2.5 sm:flex-row sm:items-center"
+                        className="flex flex-col justify-between gap-2 rounded-2xl border border-[#F3FAFA]/16 bg-[#0E3A42]/22 px-3.5 py-2.5 sm:flex-row sm:items-center"
                       >
                         <div className="flex items-center gap-3">
-                          <div className="w-11 shrink-0 rounded-xl border border-white/10 bg-white/4 py-1 text-center">
-                            <strong className="block text-sm leading-none text-white">
+                          <div className="w-11 shrink-0 rounded-xl border border-[#F3FAFA]/20 bg-[#F3FAFA]/10 py-1 text-center">
+                            <strong className="block text-sm leading-none text-[#F3FAFA]">
                               {dia.dia_num}
                             </strong>
-                            <span className="mt-0.5 block text-[10px] uppercase text-slate-400">
+                            <span className="mt-0.5 block text-[10px] uppercase text-[#F3FAFA]/75">
                               {dia.dia_semana?.slice(0, 3)}
                             </span>
                           </div>
@@ -2505,7 +2175,7 @@ export function AdminNomina() {
                               return (
                                 <span
                                   key={`${item.tipo}-${idx}`}
-                                  className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-0.5 text-xs font-medium ${itemCfg.color}`}
+                                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium ${itemCfg.color}`}
                                 >
                                   {ItemIcon && <ItemIcon size={12} />}
                                   {item.label}
@@ -2513,28 +2183,16 @@ export function AdminNomina() {
                                 </span>
                               );
                             })}
-                            {evaluableBono && (
-                              <span
-                                className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-0.5 text-xs font-medium ${
-                                  bonoDiaValido
-                                    ? 'border-emerald-400/20 bg-emerald-500/10 text-emerald-300'
-                                    : 'border-rose-400/20 bg-rose-500/10 text-rose-300'
-                                }`}
-                              >
-                                <Award size={12} />
-                                {bonoDiaValido ? 'Bono válido' : 'Bono inválido'}
-                              </span>
-                            )}
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-end gap-3 text-xs">
-                          <span className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 font-mono text-slate-300">
+                        <div className="flex items-center justify-end gap-2.5 text-xs">
+                          <span className="rounded-full border border-[#F3FAFA]/20 bg-[#0E3A42]/28 px-2.5 py-1 font-mono text-[#F3FAFA]">
                             {formatearHoraAmPm(dia.hora_entrada) || '--:--'} →{' '}
                             {formatearHoraAmPm(dia.hora_salida) || '--:--'}
                           </span>
                           {esFalta && (
-                            <span className="rounded-lg border border-rose-400/20 bg-rose-500/10 px-2.5 py-1 font-mono text-xs font-semibold text-rose-300">
+                            <span className="rounded-full border border-rose-200/35 bg-rose-500/24 px-2.5 py-1 font-mono text-xs font-semibold text-rose-100">
                               - {formatCurrency(empleadoModal.salario_diario)}
                             </span>
                           )}
@@ -2547,11 +2205,11 @@ export function AdminNomina() {
             </div>
 
             {/* Footer del modal */}
-            <div className="flex gap-3 border-t border-white/10 px-5 pb-5 pt-4 sm:px-7 sm:pb-6">
+            <div className="flex gap-3 border-t border-[#F3FAFA]/16 px-5 pb-5 pt-4 sm:px-7 sm:pb-6">
               <button
                 type="button"
                 onClick={() => setEmpleadoModalId(null)}
-                className="w-full rounded-xl border border-white/10 bg-white/5 py-2.5 text-sm font-medium text-gray-300 transition hover:bg-white/10"
+                className="apple-glass-pill w-full rounded-full py-2.5 text-sm font-medium text-[#F3FAFA]"
               >
                 Cerrar
               </button>
@@ -2559,7 +2217,7 @@ export function AdminNomina() {
                 type="button"
                 onClick={() => imprimirReciboIndividual(empleadoModal)}
                 disabled={imprimiendo}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-600 py-2.5 text-sm font-medium text-white shadow-lg shadow-cyan-950/30 transition hover:bg-cyan-500 disabled:opacity-50"
+                className="apple-glass-primary inline-flex w-full items-center justify-center gap-2 rounded-full py-2.5 text-sm font-semibold text-[#F3FAFA] disabled:opacity-50"
               >
                 <Printer size={16} />
                 <span>{imprimiendo ? 'Generando...' : 'Imprimir recibo de nómina'}</span>

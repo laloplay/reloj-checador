@@ -40,29 +40,29 @@ const quickActions = [
 
 const accentStyles = {
   blue: {
-    card: 'border-blue-400/15 bg-blue-500/8 shadow-blue-950/30',
-    icon: 'text-blue-300 bg-blue-500/10 border-blue-400/20',
-    value: 'text-blue-300',
+    card: 'border-sky-300/25 bg-sky-500/15 shadow-sky-950/30',
+    icon: 'text-sky-100 bg-sky-400/25 border-sky-200/45 shadow-inner',
+    value: 'text-sky-200',
   },
   rose: {
-    card: 'border-rose-400/15 bg-rose-500/8 shadow-rose-950/30',
-    icon: 'text-rose-300 bg-rose-500/10 border-rose-400/20',
-    value: 'text-rose-300',
+    card: 'border-rose-300/25 bg-rose-500/15 shadow-rose-950/30',
+    icon: 'text-rose-100 bg-rose-400/25 border-rose-200/45 shadow-inner',
+    value: 'text-rose-200',
   },
   emerald: {
-    card: 'border-emerald-400/15 bg-emerald-500/8 shadow-emerald-950/30',
-    icon: 'text-emerald-300 bg-emerald-500/10 border-emerald-400/20',
-    value: 'text-emerald-300',
+    card: 'border-emerald-300/25 bg-emerald-500/15 shadow-emerald-950/30',
+    icon: 'text-emerald-100 bg-emerald-400/25 border-emerald-200/45 shadow-inner',
+    value: 'text-emerald-200',
   },
   amber: {
-    card: 'border-amber-400/15 bg-amber-500/8 shadow-amber-950/30',
-    icon: 'text-amber-300 bg-amber-500/10 border-amber-400/20',
-    value: 'text-amber-300',
+    card: 'border-amber-300/25 bg-amber-500/15 shadow-amber-950/30',
+    icon: 'text-amber-100 bg-amber-400/25 border-amber-200/45 shadow-inner',
+    value: 'text-amber-200',
   },
   cyan: {
-    card: 'border-cyan-400/15 bg-cyan-500/8 shadow-cyan-950/30',
-    icon: 'text-cyan-300 bg-cyan-500/10 border-cyan-400/20',
-    value: 'text-cyan-300',
+    card: 'border-[#85CED1]/30 bg-[#17717F]/25 shadow-[#0E3A42]/30',
+    icon: 'text-[#F3FAFA] bg-[#85CED1]/28 border-[#85CED1]/50 shadow-inner',
+    value: 'text-[#85CED1]',
   },
 };
 
@@ -112,38 +112,35 @@ export function AdminDashboard() {
 
   if (cargando) {
     return (
-      <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-950">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.16),transparent_34%),radial-gradient(circle_at_top_right,rgba(59,130,246,0.16),transparent_28%),radial-gradient(circle_at_bottom,rgba(15,23,42,0.9),rgba(2,6,23,1))]" />
+      <div className="relative flex min-h-[70vh] items-center justify-center">
         <div className="relative text-center">
-          <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-b-2 border-cyan-400" />
-          <p className="tracking-wide text-slate-300">Cargando dashboard...</p>
+          <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-2 border-white/25 border-b-[#85CED1]" />
+          <p className="tracking-wide text-[#F3FAFA]/85">Cargando dashboard...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-slate-950 text-white">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.14),transparent_32%),radial-gradient(circle_at_top_right,rgba(59,130,246,0.18),transparent_30%),radial-gradient(circle_at_bottom,rgba(15,23,42,0.96),rgba(2,6,23,1))]" />
-      <div className="absolute inset-0 opacity-[0.03] bg-[linear-gradient(rgba(255,255,255,0.9)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.9)_1px,transparent_1px)] bg-size-[36px_36px]" />
-
+    <div className="relative min-h-full text-[#F3FAFA]">
       <div className="relative mx-auto flex max-w-7xl flex-col gap-6 px-4 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
-        <section className="overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/5 p-5 shadow-[0_24px_80px_rgba(0,0,0,0.28)] backdrop-blur-2xl sm:p-6 lg:p-8">
-              <h1 className="text-3xl font-medium tracking-tight text-white sm:text-4xl lg:text-5xl">
-                Bienvenido, <span className="text-cyan-300">{auth.admin?.username}</span>
-              </h1>
-          </section>
+        <section className="apple-glass-panel overflow-hidden rounded-4xl p-5 sm:p-6 lg:p-8">
+          <h1 className="text-3xl font-medium tracking-tight text-[#F3FAFA] drop-shadow-[0_2px_14px_rgba(14,58,66,0.35)] sm:text-4xl lg:text-5xl">
+            Bienvenido, <span className="font-semibold text-[#C8F4F6]">{auth.admin?.username}</span>
+          </h1>
+        </section>
 
-       
-        <section className="grid gap-4 lg">
-          <div className="rounded-3xl border border-white/10 bg-white/5 p-5 shadow-[0_18px_60px_rgba(0,0,0,0.2)] backdrop-blur-xl sm:p-6">
+        <section className="grid gap-4">
+          <div className="apple-glass-panel rounded-4xl p-5 sm:p-6">
             <div className="flex items-end justify-between gap-3">
               <div>
-                <h2 className="text-xl font-medium tracking-tight text-white sm:text-2xl">Ir a una sección</h2>
+                <h2 className="text-xl font-medium tracking-tight text-[#F3FAFA] sm:text-2xl">
+                  Ir a una sección
+                </h2>
               </div>
             </div>
 
-            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               {quickActions.map((action) => {
                 const Icon = action.icon;
                 const accent = accentStyles[action.accent] || accentStyles.blue;
@@ -152,19 +149,19 @@ export function AdminDashboard() {
                   <Link
                     key={action.to}
                     to={action.to}
-                    className="group rounded-[1.25rem] border border-white/10 bg-slate-950/50 p-4 transition duration-300 hover:-translate-y-1 hover:border-cyan-400/25 hover:bg-slate-950/80"
+                    className="apple-glass-pill group rounded-3xl p-4 transition duration-300 hover:-translate-y-0.5"
                   >
                     <div className="flex items-center justify-between gap-4">
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-3.5">
                         <div className={`flex h-11 w-11 items-center justify-center rounded-2xl border ${accent.icon}`}>
                           <Icon size={20} />
                         </div>
                         <div>
-                          <h3 className="font-medium text-white">{action.label}</h3>
-                          <p className="mt-1 text-sm text-slate-400">{action.description}</p>
+                          <h3 className="font-semibold text-[#F3FAFA]">{action.label}</h3>
+                          <p className="mt-0.5 text-sm text-[#F3FAFA]/75">{action.description}</p>
                         </div>
                       </div>
-                      <ArrowRight size={18} className="text-slate-500 transition group-hover:translate-x-1 group-hover:text-cyan-300" />
+                      <ArrowRight size={18} className="text-[#F3FAFA]/70 transition group-hover:translate-x-1 group-hover:text-white" />
                     </div>
                   </Link>
                 );
@@ -172,8 +169,6 @@ export function AdminDashboard() {
             </div>
           </div>
         </section>
-
-        
       </div>
     </div>
   );

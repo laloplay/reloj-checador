@@ -162,12 +162,10 @@ export function AdminUsuarios() {
 
   if (cargando) {
     return (
-      <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-950 text-white">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.14),transparent_32%),radial-gradient(circle_at_top_right,rgba(59,130,246,0.18),transparent_30%),radial-gradient(circle_at_bottom,rgba(15,23,42,0.96),rgba(2,6,23,1))]" />
-        <div className="absolute inset-0 opacity-[0.03] bg-[linear-gradient(rgba(255,255,255,0.9)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.9)_1px,transparent_1px)] bg-size-[36px_36px]" />
-        <div className="relative text-center">
-          <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-b-2 border-cyan-500"></div>
-          <p className="tracking-wide text-slate-400">Cargando usuarios...</p>
+      <div className="flex min-h-[60vh] items-center justify-center px-4 text-[#F3FAFA]">
+        <div className="apple-glass-panel rounded-3xl px-8 py-8 text-center">
+          <div className="mx-auto mb-4 h-11 w-11 animate-spin rounded-full border-2 border-[#F3FAFA]/25 border-t-[#85CED1]" />
+          <p className="text-sm tracking-wide text-[#F3FAFA]/85">Cargando usuarios...</p>
         </div>
       </div>
     );
@@ -177,21 +175,18 @@ export function AdminUsuarios() {
     usuarioEditando && String(usuarioEditando.id) === String(admin?.id);
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-slate-950 text-white">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(34,211,238,0.14),transparent_32%),radial-gradient(circle_at_top_right,rgba(59,130,246,0.18),transparent_30%),radial-gradient(circle_at_bottom,rgba(15,23,42,0.96),rgba(2,6,23,1))]" />
-      <div className="absolute inset-0 opacity-[0.03] bg-[linear-gradient(rgba(255,255,255,0.9)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.9)_1px,transparent_1px)] bg-size-[36px_36px]" />
-
+    <div className="relative min-h-full text-[#F3FAFA]">
       <div className="relative mx-auto flex max-w-7xl flex-col gap-6 px-4 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
-        <div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="mt-3 text-3xl font-medium tracking-tight text-white sm:text-4xl">
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#F3FAFA] drop-shadow-[0_2px_10px_rgba(14,58,66,0.28)] sm:text-4xl">
               Usuarios
             </h1>
           </div>
 
           <button
             onClick={abrirModalCrear}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-600 px-4 py-3 text-sm font-medium text-white shadow-lg shadow-cyan-950/30 transition hover:bg-cyan-500 active:scale-[0.99] sm:w-auto"
+            className="apple-glass-primary inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-[#F3FAFA] sm:w-auto"
           >
             <Plus size={18} />
             Nuevo usuario
@@ -199,32 +194,32 @@ export function AdminUsuarios() {
         </div>
 
         {usuarios.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-white/10 bg-white/3 px-6 py-16 text-center">
-            <Users className="mx-auto mb-4 text-slate-600" size={34} />
-            <p className="font-medium text-slate-300">No hay usuarios registrados</p>
-            <p className="mt-1 text-sm text-slate-500">
+          <div className="apple-glass-panel rounded-3xl px-6 py-16 text-center">
+            <Users className="mx-auto mb-4 text-[#F3FAFA]/55" size={34} />
+            <p className="font-medium text-[#F3FAFA]">No hay usuarios registrados</p>
+            <p className="mt-1 text-sm text-[#F3FAFA]/75">
               Agrega el primer administrador para comenzar.
             </p>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-3xl border border-white/10 bg-white/4 shadow-[0_20px_60px_rgba(0,0,0,0.18)] backdrop-blur-xl">
+          <div className="apple-glass-panel overflow-hidden rounded-3xl">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-225 border-collapse">
+              <table className="w-full min-w-200 border-collapse">
                 <thead>
-                  <tr className="border-b border-white/10 bg-white/2">
-                    <th className="px-5 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                  <tr className="border-b border-[#F3FAFA]/18 bg-[#0E3A42]/18">
+                    <th className="px-5 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                       Nombre completo
                     </th>
-                    <th className="px-5 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                    <th className="px-5 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                       Usuario
                     </th>
-                    <th className="px-5 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                    <th className="px-5 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                       Estado
                     </th>
-                    <th className="px-5 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                    <th className="px-5 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                       Último acceso
                     </th>
-                    <th className="px-5 py-4 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                    <th className="px-5 py-4 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                       Acciones
                     </th>
                   </tr>
@@ -235,33 +230,33 @@ export function AdminUsuarios() {
                     return (
                       <tr
                         key={usuario.id}
-                        className="border-b border-white/10 transition-colors hover:bg-cyan-500/5"
+                        className="border-b border-[#F3FAFA]/12 transition-colors hover:bg-[#F3FAFA]/8"
                       >
-                        <td className="px-5 py-4 font-medium text-white">
+                        <td className="px-5 py-4 font-medium text-[#F3FAFA]">
                           <div className="flex items-center gap-2">
                             <span>{usuario.nombre_completo || 'Sin nombre'}</span>
                             {esPropio && (
-                              <span className="rounded-full border border-cyan-400/20 bg-cyan-500/10 px-2 py-0.5 text-[10px] font-medium text-cyan-300">
+                              <span className="rounded-full border border-[#85CED1]/45 bg-[#17717F]/38 px-2 py-0.5 text-[10px] font-semibold text-[#F3FAFA]">
                                 Tú
                               </span>
                             )}
                           </div>
                         </td>
-                        <td className="px-5 py-4 font-mono text-sm text-slate-300">
+                        <td className="px-5 py-4 font-mono text-sm text-[#F3FAFA]/90">
                           {usuario.username}
                         </td>
                         <td className="px-5 py-4">
                           <span
-                            className={`inline-block rounded-full border px-3 py-1 text-sm font-medium ${
+                            className={`inline-block rounded-full border px-3 py-1 text-xs font-medium ${
                               usuario.activo
-                                ? 'border-emerald-400/20 bg-emerald-500/10 text-emerald-300'
-                                : 'border-rose-400/20 bg-rose-500/10 text-rose-300'
+                                ? 'border-emerald-200/35 bg-emerald-500/22 text-emerald-100'
+                                : 'border-rose-200/35 bg-rose-500/24 text-rose-100'
                             }`}
                           >
                             {usuario.activo ? 'Activo' : 'Inactivo'}
                           </span>
                         </td>
-                        <td className="px-5 py-4 text-sm text-slate-400">
+                        <td className="px-5 py-4 text-sm text-[#F3FAFA]/80">
                           {formatearFecha(usuario.ultimo_acceso)}
                         </td>
                         <td className="px-5 py-4">
@@ -270,18 +265,18 @@ export function AdminUsuarios() {
                               type="button"
                               onClick={() => abrirModalEditar(usuario)}
                               title="Editar usuario"
-                              className="inline-flex items-center gap-1 rounded-xl border border-cyan-400/20 bg-cyan-500/10 px-3 py-2 text-sm text-cyan-300 transition hover:bg-cyan-500/20"
+                              className="apple-glass-pill inline-flex h-9 w-9 items-center justify-center rounded-full text-[#F3FAFA]"
                             >
-                              <Edit size={16} />
+                              <Edit size={15} />
                             </button>
                             {!esPropio && (
                               <button
                                 type="button"
                                 onClick={() => eliminarUsuario(usuario)}
                                 title="Eliminar usuario"
-                                className="inline-flex items-center gap-1 rounded-xl border border-rose-400/20 bg-rose-500/10 px-3 py-2 text-sm text-rose-300 transition hover:bg-rose-500/20"
+                                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-rose-200/35 bg-rose-500/24 text-rose-50 transition hover:bg-rose-500/35"
                               >
-                                <Trash2 size={16} />
+                                <Trash2 size={15} />
                               </button>
                             )}
                           </div>
@@ -296,33 +291,39 @@ export function AdminUsuarios() {
         )}
 
         {modalAbierto && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-md sm:p-4">
-            <div className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-md flex-col overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/2 shadow-[0_24px_80px_rgba(0,0,0,0.5)] backdrop-blur-3xl">
-              <div className="flex items-center justify-between border-b border-white/10 px-5 pb-4 pt-5 sm:px-7 sm:pb-5 sm:pt-6">
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E3A42]/45 p-3 backdrop-blur-md sm:p-4"
+            onClick={() => setModalAbierto(false)}
+          >
+            <div
+              className="apple-glass-sheet flex max-h-[calc(100dvh-1.5rem)] w-full max-w-md flex-col overflow-hidden rounded-[2rem]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between border-b border-[#F3FAFA]/16 px-5 pb-4 pt-5 sm:px-7 sm:pb-5 sm:pt-6">
                 <div>
-                  <h2 className="m-0 text-lg font-light tracking-wide text-gray-100">
+                  <h2 className="m-0 text-lg font-semibold tracking-tight text-[#F3FAFA]">
                     {usuarioEditando ? 'Editar usuario' : 'Nuevo usuario'}
                   </h2>
                 </div>
                 <button
                   type="button"
                   onClick={() => setModalAbierto(false)}
-                  className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-gray-400 transition hover:bg-white/10 hover:text-gray-200"
+                  className="apple-glass-pill flex h-8 w-8 items-center justify-center rounded-full text-[#F3FAFA]"
                 >
                   <X size={16} />
                 </button>
               </div>
 
               <form onSubmit={guardarUsuario} className="flex max-h-[calc(100dvh-10rem)] flex-col">
-                <div className="flex flex-col gap-4 overflow-y-auto px-5 py-5 sm:px-7">
+                <div className="custom-scrollbar flex flex-col gap-4 overflow-y-auto px-5 py-5 sm:px-7">
                   {errorFormulario && (
-                    <div className="rounded-xl border border-rose-400/20 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300">
+                    <div className="rounded-2xl border border-rose-200/40 bg-rose-500/24 px-3.5 py-2.5 text-xs text-rose-50">
                       {errorFormulario}
                     </div>
                   )}
 
                   <div>
-                    <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-widest text-gray-500">
+                    <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                       Nombre completo
                     </label>
                     <input
@@ -332,12 +333,12 @@ export function AdminUsuarios() {
                         setFormData({ ...formData, nombre_completo: e.target.value })
                       }
                       placeholder="Ej. Juan Pérez"
-                      className="w-full rounded-xl border border-white/5 bg-black/20 px-3 py-2.5 text-sm text-white shadow-inner transition focus:border-cyan-400 focus:bg-white/10 focus:outline-none"
+                      className="apple-glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm"
                     />
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-widest text-gray-500">
+                    <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                       Usuario
                     </label>
                     <input
@@ -348,12 +349,12 @@ export function AdminUsuarios() {
                       }
                       placeholder="Ej. jperez"
                       required
-                      className="w-full rounded-xl border border-white/5 bg-black/20 px-3 py-2.5 text-sm text-white shadow-inner transition focus:border-cyan-400 focus:bg-white/10 focus:outline-none"
+                      className="apple-glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm"
                     />
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-widest text-gray-500">
+                    <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                       {usuarioEditando ? 'Nueva contraseña (opcional)' : 'Contraseña'}
                     </label>
                     <input
@@ -364,12 +365,12 @@ export function AdminUsuarios() {
                       }
                       required={!usuarioEditando}
                       placeholder={usuarioEditando ? 'Dejar en blanco para no cambiar' : '••••••••'}
-                      className="w-full rounded-xl border border-white/5 bg-black/20 px-3 py-2.5 text-sm text-white shadow-inner transition focus:border-cyan-400 focus:bg-white/10 focus:outline-none"
+                      className="apple-glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm"
                     />
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-widest text-gray-500">
+                    <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                       Confirmar contraseña
                     </label>
                     <input
@@ -380,13 +381,13 @@ export function AdminUsuarios() {
                       }
                       required={!usuarioEditando || Boolean(formData.password)}
                       placeholder="••••••••"
-                      className="w-full rounded-xl border border-white/5 bg-black/20 px-3 py-2.5 text-sm text-white shadow-inner transition focus:border-cyan-400 focus:bg-white/10 focus:outline-none"
+                      className="apple-glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm"
                     />
                   </div>
 
                   {usuarioEditando && (
                     <div>
-                      <label className="mb-1.5 block text-[11px] font-medium uppercase tracking-widest text-gray-500">
+                      <label className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/80">
                         Estado
                       </label>
                       <select
@@ -395,13 +396,13 @@ export function AdminUsuarios() {
                         onChange={(e) =>
                           setFormData({ ...formData, activo: e.target.value === 'true' })
                         }
-                        className="w-full rounded-xl border border-white/5 bg-black/20 px-3 py-2.5 text-sm text-white shadow-inner transition focus:border-cyan-400 focus:bg-white/10 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                        className="apple-glass-input w-full rounded-2xl px-3.5 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         <option value="true">Activo</option>
                         <option value="false">Inactivo</option>
                       </select>
                       {esPropioUsuarioEditando && (
-                        <p className="mt-1 text-[11px] text-slate-500">
+                        <p className="mt-1 text-[11px] text-[#F3FAFA]/65">
                           No puedes desactivar tu propio usuario.
                         </p>
                       )}
@@ -409,18 +410,18 @@ export function AdminUsuarios() {
                   )}
                 </div>
 
-                <div className="flex gap-3 border-t border-white/10 px-5 pb-5 pt-4 sm:px-7 sm:pb-6">
+                <div className="flex gap-3 border-t border-[#F3FAFA]/16 px-5 pb-5 pt-4 sm:px-7 sm:pb-6">
                   <button
                     type="button"
                     onClick={() => setModalAbierto(false)}
-                    className="flex-1 rounded-xl border border-white/10 bg-white/5 py-2.5 text-sm font-medium text-gray-300 transition hover:bg-white/10"
+                    className="apple-glass-pill flex-1 rounded-full py-2.5 text-sm font-medium text-[#F3FAFA]"
                   >
                     Cancelar
                   </button>
                   <button
                     type="submit"
                     disabled={guardando}
-                    className="flex-1 rounded-xl bg-cyan-600 py-2.5 text-sm font-medium text-white shadow-lg shadow-cyan-900/20 transition hover:bg-cyan-500 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="apple-glass-primary flex-1 rounded-full py-2.5 text-sm font-semibold text-[#F3FAFA] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {guardando ? 'Guardando...' : 'Guardar'}
                   </button>

@@ -104,6 +104,10 @@ async function generarAudiosEmpleado(empleado) {
       tipo: 'salida',
       texto: `Hasta luego ${primerNombre}, que tengas un excelente día, nos vemos mañana`,
     },
+    {
+      tipo: 'entrada_anticipada',
+      texto: `Hola ${primerNombre}, aún no es tu hora de registro, por favor espera un momento`,
+    },
   ];
 
   const resultados = [];
@@ -131,7 +135,7 @@ function obtenerRutaAudio(empleadoId, tipo) {
 function eliminarAudiosEmpleado(empleadoId) {
   if (!empleadoId) return Promise.resolve([]);
 
-  const tipos = ['entrada_puntual', 'entrada_retardo', 'salida'];
+  const tipos = ['entrada_puntual', 'entrada_retardo', 'salida', 'entrada_anticipada'];
   const eliminados = tipos
     .map((tipo) => ({ tipo, ruta: path.join(AUDIO_CACHE_DIR, `${empleadoId}_${tipo}.mp3`) }))
     .filter(({ ruta }) => fs.existsSync(ruta))
@@ -143,8 +147,41 @@ function eliminarAudiosEmpleado(empleadoId) {
   return Promise.resolve(eliminados);
 }
 
+async function obtenerAudioEntradaAnticipada(empleado) {
+  if (!empleado || !empleado.id) {
+    return null;
+  }
+
+  const tipo = 'entrada_anticipada';
+  const rutaExistente = obtenerRutaAudio(empleado.id, tipo);
+  if (rutaExistente) {
+    return `/audio/${empleado.id}_${tipo}.mp3`;
+  }
+
+  if (!isPollyAvailable() || pollyDisabledByPolicy) {
+    return null;
+  }
+
+  try {
+    const primerNombre = normalizarPrimerNombre(empleado.nombre_completo);
+    const texto = `Hola ${primerNombre}, aún no es tu hora de registro, por favor espera un momento`;
+    const filePath = await generarAudioMp3({
+      empleadoId: empleado.id,
+      tipo,
+      texto,
+    });
+
+    return filePath ? `/audio/${empleado.id}_${tipo}.mp3` : null;
+  } catch (error) {
+    console.warn('No se pudo generar el audio de aviso de entrada anticipada:', error.message || error);
+    return null;
+  }
+}
+
 module.exports = {
   generarAudiosEmpleado,
   obtenerRutaAudio,
   eliminarAudiosEmpleado,
+  obtenerAudioEntradaAnticipada,
+  normalizarPrimerNombre,
 };

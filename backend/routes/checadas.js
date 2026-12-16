@@ -3,8 +3,12 @@ const fs = require('fs');
 const pool = require('../db/pool');
 const verifyDevice = require('../middleware/device');
 const { searchFace } = require('../services/rekognition');
-const { calcularChecada } = require('../services/turnos');
-const { obtenerRutaAudio } = require('../services/polly');
+const { calcularChecada, validarVentanaEntrada } = require('../services/turnos');
+const {
+    obtenerRutaAudio,
+    obtenerAudioEntradaAnticipada,
+    normalizarPrimerNombre,
+} = require('../services/polly');
 
 const router = express.Router();
 
@@ -25,7 +29,10 @@ router.post('/', verifyDevice, async (req, res) => {
         const confidence = match.Similarity || null;
 
         const empleadoResult = await pool.query(
-            'SELECT e.id AS empleado_id, e.turno_id, e.aplica_bono, e.registro_facial_pendiente, t.hora_inicio, t.minutos_bono, t.bono_activo FROM empleados e LEFT JOIN turnos t ON e.turno_id = t.id WHERE e.face_id = $1',
+            `SELECT e.id AS empleado_id, e.nombre_completo, e.turno_id, e.registro_facial_pendiente, t.hora_inicio, t.minutos_anticipacion
+             FROM empleados e
+             LEFT JOIN turnos t ON e.turno_id = t.id
+             WHERE e.face_id = $1`,
             [faceId]
         );
 
@@ -65,20 +72,40 @@ router.post('/', verifyDevice, async (req, res) => {
             }
         }
 
-        const calculo = empleado.turno_id ?
-            calcularChecada({
-                hora_inicio: empleado.hora_inicio,
-                minutos_bono: empleado.minutos_bono
-            }, new Date()) : {
-                tiene_bono: false,
+        const ahora = new Date();
+
+        // Validar ventana de registro anticipado únicamente para entradas con turno asignado
+        if (tipo === 'entrada' && empleado.turno_id && empleado.hora_inicio) {
+            const ventana = validarVentanaEntrada(
+                {
+                    hora_inicio: empleado.hora_inicio,
+                    minutos_anticipacion: empleado.minutos_anticipacion,
+                },
+                ahora
+            );
+
+            if (!ventana.permitido) {
+                const audioAvisoUrl = await obtenerAudioEntradaAnticipada({
+                    id: empleadoId,
+                    nombre_completo: empleado.nombre_completo,
+                });
+                return res.status(422).json({
+                    codigo: 'ENTRADA_ANTICIPADA',
+                    message: 'Aún no puedes registrar tu entrada',
+                    empleado_nombre: normalizarPrimerNombre(empleado.nombre_completo),
+                    minutos_anticipacion: ventana.minutos_anticipacion,
+                    hora_permitida: ventana.hora_permitida,
+                    audio_url: audioAvisoUrl,
+                });
+            }
+        }
+
+        const calculo = (tipo === 'entrada' && empleado.turno_id && empleado.hora_inicio)
+            ? calcularChecada({ hora_inicio: empleado.hora_inicio }, ahora)
+            : {
                 es_retardo: false,
                 minutos_diferencia: 0,
             };
-
-        // Sobreescribe el bono si alguno de los dos lo tiene desactivado
-        if (empleado.bono_activo === false || empleado.aplica_bono === false) {
-          calculo.tiene_bono = false
-        }
 
         const insertResult = await pool.query(
             `INSERT INTO checadas (
@@ -87,13 +114,21 @@ router.post('/', verifyDevice, async (req, res) => {
                 sucursal_id,
                 tipo,
                 turno_id,
-                tiene_bono,
                 es_retardo,
                 minutos_diferencia,
                 confianza_facial
-            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-            RETURNING id, timestamp, tipo, tiene_bono, es_retardo, minutos_diferencia`,
-            [empleadoId, req.device.id, req.device.sucursal_id, tipo, empleado.turno_id, calculo.tiene_bono, calculo.es_retardo, calculo.minutos_diferencia, confidence]
+            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+            RETURNING id, timestamp, tipo, es_retardo, minutos_diferencia`,
+            [
+                empleadoId,
+                req.device.id,
+                req.device.sucursal_id,
+                tipo,
+                empleado.turno_id,
+                calculo.es_retardo,
+                calculo.minutos_diferencia,
+                confidence,
+            ]
         );
 
         let tipoAudio = 'entrada_puntual';
