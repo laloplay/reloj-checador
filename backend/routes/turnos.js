@@ -5,6 +5,12 @@ const authenticateAdmin = require('../middleware/auth');
 const router = express.Router();
 router.use(authenticateAdmin);
 
+const HORA_REGEX = /^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/;
+
+function esHoraValida(valor) {
+  return typeof valor === 'string' && HORA_REGEX.test(valor.trim());
+}
+
 function parseMinutosAnticipacion(value) {
   if (value === null || value === undefined) {
     return { ok: true, value: null };
@@ -48,6 +54,10 @@ router.post('/', async (req, res) => {
     return res.status(400).json({ message: 'nombre, hora_inicio y hora_fin son obligatorios' });
   }
 
+  if (!esHoraValida(hora_inicio) || !esHoraValida(hora_fin)) {
+    return res.status(400).json({ message: 'hora_inicio y hora_fin deben tener un formato de hora válido (HH:MM)' });
+  }
+
   const parsedAnticipacion = parseMinutosAnticipacion(minutos_anticipacion);
   if (!parsedAnticipacion.ok) {
     return res.status(400).json({ message: parsedAnticipacion.error });
@@ -84,6 +94,10 @@ router.put('/:id', async (req, res) => {
 
   if (!nombre || !hora_inicio || !hora_fin) {
     return res.status(400).json({ message: 'nombre, hora_inicio y hora_fin son obligatorios' });
+  }
+
+  if (!esHoraValida(hora_inicio) || !esHoraValida(hora_fin)) {
+    return res.status(400).json({ message: 'hora_inicio y hora_fin deben tener un formato de hora válido (HH:MM)' });
   }
 
   const parsedAnticipacion = parseMinutosAnticipacion(minutos_anticipacion);

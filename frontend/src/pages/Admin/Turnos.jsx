@@ -3,6 +3,26 @@ import { Plus, Edit, Trash2, X, Power, Clock } from 'lucide-react';
 import api from '../../services/api';
 import { useAlert } from '../../context/AlertContext';
 
+const formatearHoraInput = (hora) => {
+  if (!hora) return '';
+  return String(hora).slice(0, 5);
+};
+
+const obtenerHoraFin = (turno) => {
+  if (turno?.hora_fin) {
+    return formatearHoraInput(turno.hora_fin);
+  }
+  if (!turno?.hora_inicio) return '';
+  const [h, m] = turno.hora_inicio.split(':').map(Number);
+  const duracion = parseFloat(turno.duracion_horas);
+  if (Number.isNaN(h) || Number.isNaN(m) || Number.isNaN(duracion)) return '';
+  const finTotalMinutos = Math.round(h * 60 + m + duracion * 60);
+  const totalNormalizado = ((finTotalMinutos % 1440) + 1440) % 1440;
+  const finHora = Math.floor(totalNormalizado / 60);
+  const finMinutos = totalNormalizado % 60;
+  return `${String(finHora).padStart(2, '0')}:${String(finMinutos).padStart(2, '0')}`;
+};
+
 export function AdminTurnos() {
   const { mostrarAlerta, confirmar } = useAlert();
   const [turnos, setTurnos] = useState([]);
@@ -50,17 +70,10 @@ export function AdminTurnos() {
   const abrirModalEditar = (turno) => {
     setTurnoEditando(turno);
 
-    const [h, m] = turno.hora_inicio.split(':').map(Number);
-    const duracion = parseFloat(turno.duracion_horas);
-    const finTotalMinutos = h * 60 + m + duracion * 60;
-    const finHora = Math.floor(finTotalMinutos / 60) % 24;
-    const finMinutos = Math.round(finTotalMinutos % 60);
-    const hora_fin = `${String(finHora).padStart(2, '0')}:${String(finMinutos).padStart(2, '0')}`;
-
     setFormData({
       nombre: turno.nombre,
-      hora_inicio: turno.hora_inicio,
-      hora_fin: hora_fin,
+      hora_inicio: formatearHoraInput(turno.hora_inicio),
+      hora_fin: obtenerHoraFin(turno),
       minutos_anticipacion:
         turno.minutos_anticipacion !== null && turno.minutos_anticipacion !== undefined
           ? String(turno.minutos_anticipacion)
@@ -144,16 +157,11 @@ export function AdminTurnos() {
       const turno = turnos.find(t => t.id === id);
       if (!turno) return;
 
-      const [h, m] = turno.hora_inicio.split(':').map(Number);
-      const duracion = parseFloat(turno.duracion_horas);
-      const finTotalMinutos = h * 60 + m + duracion * 60;
-      const finHora = Math.floor(finTotalMinutos / 60) % 24;
-      const finMinutos = Math.round(finTotalMinutos % 60);
-      const hora_fin = `${String(finHora).padStart(2, '0')}:${String(finMinutos).padStart(2, '0')}`;
+      const hora_fin = obtenerHoraFin(turno);
 
       await api.put(`/turnos/${id}`, {
         nombre: turno.nombre,
-        hora_inicio: turno.hora_inicio,
+        hora_inicio: formatearHoraInput(turno.hora_inicio),
         hora_fin,
         sucursal_id: turno.sucursal_id || '',
         minutos_anticipacion:
@@ -225,19 +233,15 @@ export function AdminTurnos() {
           <div className="grid gap-3 md:hidden">
             {turnosFiltrados.map((turno) => {
               const sucursal = sucursales.find((s) => s.id === turno.sucursal_id);
-              const [h, m] = turno.hora_inicio.split(':').map(Number);
-              const duracion = parseFloat(turno.duracion_horas);
-              const finTotalMinutos = h * 60 + m + duracion * 60;
-              const finHora = Math.floor(finTotalMinutos / 60) % 24;
-              const finMinutos = Math.round(finTotalMinutos % 60);
-              const hora_fin = `${String(finHora).padStart(2, '0')}:${String(finMinutos).padStart(2, '0')}`;
+              const hora_inicio = formatearHoraInput(turno.hora_inicio);
+              const hora_fin = obtenerHoraFin(turno);
 
               return (
                 <article key={turno.id} className="apple-glass-panel rounded-3xl p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <h2 className="truncate font-semibold text-[#F3FAFA]">{turno.nombre}</h2>
-                      <p className="mt-1 text-sm text-[#F3FAFA]/75">{`${turno.hora_inicio} → ${hora_fin}`}</p>
+                      <p className="mt-1 text-sm text-[#F3FAFA]/75">{`${hora_inicio} → ${hora_fin}`}</p>
                     </div>
                     <span className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-medium ${turno.activo ? 'border-emerald-300/35 bg-emerald-400/20 text-emerald-100' : 'border-rose-300/35 bg-rose-500/20 text-rose-100'}`}>
                       {turno.activo ? 'Activo' : 'Inactivo'}
@@ -246,7 +250,7 @@ export function AdminTurnos() {
                   <dl className="mt-4 grid grid-cols-2 gap-x-3 gap-y-3 border-y border-white/15 py-3 text-sm">
                     <div>
                       <dt className="text-[10px] uppercase tracking-wider text-[#F3FAFA]/65">Horario</dt>
-                      <dd className="mt-1 truncate text-[#F3FAFA]">{`${turno.hora_inicio} → ${hora_fin}`}</dd>
+                      <dd className="mt-1 truncate text-[#F3FAFA]">{`${hora_inicio} → ${hora_fin}`}</dd>
                     </div>
                     <div>
                       <dt className="text-[10px] uppercase tracking-wider text-[#F3FAFA]/65">Sucursal</dt>
@@ -321,12 +325,8 @@ export function AdminTurnos() {
               <tbody>
                 {turnosFiltrados.map((turno) => {
                   const sucursal = sucursales.find((s) => s.id === turno.sucursal_id);
-                  const [h, m] = turno.hora_inicio.split(':').map(Number);
-                  const duracion = parseFloat(turno.duracion_horas);
-                  const finTotalMinutos = h * 60 + m + duracion * 60;
-                  const finHora = Math.floor(finTotalMinutos / 60) % 24;
-                  const finMinutos = Math.round(finTotalMinutos % 60);
-                  const hora_fin = `${String(finHora).padStart(2, '0')}:${String(finMinutos).padStart(2, '0')}`;
+                  const hora_inicio = formatearHoraInput(turno.hora_inicio);
+                  const hora_fin = obtenerHoraFin(turno);
 
                   return (
                     <tr
@@ -337,7 +337,7 @@ export function AdminTurnos() {
                       {turno.nombre}
                       </td>
                       <td className="px-4 py-4 text-sm text-[#F3FAFA]/85">
-                      {`${turno.hora_inicio} → ${hora_fin}`}
+                      {`${hora_inicio} → ${hora_fin}`}
                       </td>
                       <td className="px-4 py-4 text-sm text-[#F3FAFA]/80">
                       {sucursal?.nombre || 'Global'}
