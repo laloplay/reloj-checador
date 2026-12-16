@@ -223,7 +223,7 @@ export function AdminTurnos() {
         </div>
 
         {turnosFiltrados.length === 0 ? (
-          <div className="apple-glass-panel rounded-[2rem] px-6 py-16 text-center">
+          <div className="apple-glass-panel rounded-4xl px-6 py-16 text-center">
             <Clock className="mx-auto mb-4 text-[#F3FAFA]/50" size={34} />
             <p className="font-medium text-[#F3FAFA]">No hay turnos registrados</p>
             <p className="mt-1 text-sm text-[#F3FAFA]/70">Agrega el primero para comenzar a gestionar los horarios.</p>
@@ -297,11 +297,11 @@ export function AdminTurnos() {
             })}
           </div>
 
-        <div className="apple-glass-panel hidden overflow-hidden rounded-[2rem] md:block">
+        <div className="apple-glass-panel hidden overflow-hidden rounded-4xl md:block">
           <div className="overflow-x-auto">
             <table className="w-full min-w-225 border-collapse">
               <thead>
-                <tr className="border-b border-white/15 bg-white/[0.06]">
+                <tr className="border-b border-white/15 bg-white/6">
                   <th className="px-5 py-4 text-left text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3FAFA]/75">
                     Nombre
                   </th>
@@ -331,7 +331,7 @@ export function AdminTurnos() {
                   return (
                     <tr
                       key={turno.id}
-                      className="border-b border-white/10 transition hover:bg-white/[0.08]"
+                      className="border-b border-white/10 transition hover:bg-white/8"
                     >
                       <td className="px-5 py-4 text-sm font-medium text-[#F3FAFA]">
                       {turno.nombre}
@@ -398,7 +398,7 @@ export function AdminTurnos() {
 
       {modalAbierto && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E3A42]/45 p-3 backdrop-blur-md sm:p-4">
-          <div className="apple-glass-sheet flex max-h-[calc(100dvh-1.5rem)] w-full max-w-md flex-col overflow-hidden rounded-[2rem] text-[#F3FAFA]">
+          <div className="apple-glass-sheet flex max-h-[calc(100dvh-1.5rem)] w-full max-w-md flex-col overflow-hidden rounded-4xl text-[#F3FAFA]">
             <div className="flex items-center justify-between border-b border-white/15 px-5 pb-4 pt-5 sm:px-7 sm:pb-5 sm:pt-6">
               <div>
                 <h2 className="m-0 text-lg font-medium tracking-wide text-[#F3FAFA]">
